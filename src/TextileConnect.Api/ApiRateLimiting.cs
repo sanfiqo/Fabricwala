@@ -20,6 +20,10 @@ public static class ApiRateLimiting
     /// <summary>Everything else together, as a backstop against a client that hammers the API.</summary>
     public const int AnyRequestPerMinute = 600;
 
+    /// <summary>Product import preview and publish calls per client per minute (each one reads a file of up to 2 MB).</summary>
+    public const int ImportPerMinute = 10;
+    public const string ImportPolicy = "import";
+
     /// <summary>The counting key of a request: its address. An IPv6 address counts as its /64 network, so changing the last digits does not give a new allowance.</summary>
     public static string ClientKey(HttpContext context) => ClientKey(context.Connection.RemoteIpAddress);
 
@@ -49,6 +53,7 @@ public static class ApiRateLimiting
         };
         options.AddPolicy("auth", context => PerClient(context, "auth", AuthPerMinute));
         options.AddPolicy("search", context => PerClient(context, "search", SearchPerMinute));
+        options.AddPolicy(ImportPolicy, context => PerClient(context, ImportPolicy, ImportPerMinute));
         options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
             context.Request.Path.StartsWithSegments("/api/v1/health") ? RateLimitPartition.GetNoLimiter("health") : PerClient(context, "any", AnyRequestPerMinute));
     });

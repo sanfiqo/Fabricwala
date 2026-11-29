@@ -4420,6 +4420,15 @@
     },
     "/api/v1/seller/products/bulk/import": {
       "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "updateExisting",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "multipart/form-data": {
@@ -4453,8 +4462,36 @@
         ]
       }
     },
+    "/api/v1/seller/products/bulk/imports": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "testhost"
+        ]
+      }
+    },
     "/api/v1/seller/products/bulk/preview": {
       "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "updateExisting",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "multipart/form-data": {

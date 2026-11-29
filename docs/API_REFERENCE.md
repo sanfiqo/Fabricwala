@@ -241,10 +241,11 @@ Errors are always `{ "code": "...", "message": "...", "fields": { ... } }`. Requ
 | GET | `/api/v1/seller/payouts` | Manufacturer, approved business |  |  |  |
 | GET | `/api/v1/seller/products` | Manufacturer, approved business |  |  |  |
 | POST | `/api/v1/seller/products` | Manufacturer, approved business |  | SellerProductRequest |  |
-| POST | `/api/v1/seller/products/bulk/images` | any signed-in user, approved business |  | file upload |  |
-| POST | `/api/v1/seller/products/bulk/import` | any signed-in user, approved business |  | file upload |  |
-| POST | `/api/v1/seller/products/bulk/preview` | any signed-in user, approved business |  | file upload |  |
-| GET | `/api/v1/seller/products/bulk/template` | any signed-in user, approved business |  |  |  |
+| POST | `/api/v1/seller/products/bulk/images` | Manufacturer, approved business |  | file upload |  |
+| POST | `/api/v1/seller/products/bulk/import` | Manufacturer, approved business | import | file upload |  |
+| GET | `/api/v1/seller/products/bulk/imports` | Manufacturer, approved business |  |  |  |
+| POST | `/api/v1/seller/products/bulk/preview` | Manufacturer, approved business | import | file upload |  |
+| GET | `/api/v1/seller/products/bulk/template` | Manufacturer, approved business |  |  |  |
 | DELETE | `/api/v1/seller/products/{id}` | Manufacturer, approved business |  |  |  |
 | GET | `/api/v1/seller/products/{id}` | Manufacturer, approved business |  |  |  |
 | PUT | `/api/v1/seller/products/{id}` | Manufacturer, approved business |  | SellerProductRequest |  |

@@ -121,7 +121,7 @@ These were "backend foundations": empty stubs. They were reviewed and removed on
 ### Manufacturer
 - [x] P10.17 [BE] Seller dashboard API
 - [ ] P10.18 [WEB] Seller dashboard screen
-- [ ] P10.19 [BE] Bulk product upload: **CSV only (no Excel)**: template, preview, import; photos by SKU (checked by bytes and size)
+- [x] P10.19 [BE] Bulk product upload: **CSV only (no Excel)**: template, preview, import; photos by SKU (checked by bytes and size)
 - [ ] P10.20 [WEB] Bulk upload screen with error preview
 - [x] P10.21 [BE] Stock alerts and duplicate check
 - [x] P10.22 [BE] Payout statement with CSV export
@@ -197,7 +197,7 @@ Rule for this phase: every Business, Retailer as well as Manufacturer, must be A
 - [ ] P15.3 [BE] Mill profile fields (capacity, lead time, response rate) and the verification list in the storefront response (`GET /api/v1/storefronts/{businessId}`; FM-301, FM-302, FM-308, spec `27`). Then [WEB] the profile screen (also P10.16). Money `decimal(18,2)`, UTC, `CreatedAt`/`UpdatedAt` on new tables. **Needs owner approval: no.**
 
 ### Phase 16 — Catalogue tools (spec `28` part A)
-- [ ] P16.1 [BE] Bulk CSV import with row validation, preview and publish: this is P10.19, done once and ticked in both places (CSV only, no Excel; FM-601). Then [WEB] P10.20. **Needs owner approval: no.**
+- [x] P16.1 [BE] Bulk CSV import with row validation, preview and publish: this is P10.19, done once and ticked in both places (CSV only, no Excel; FM-601). Then [WEB] P10.20. **Needs owner approval: no.**
 - [x] P16.2 [BE] Products and orders CSV export beside the payout and report exports, with the CSV formula-injection guard (FM-602). **Needs owner approval: no.**
 
 ### Phase 17 — After the launch essentials (Phase 11 and P5.9 done first)
