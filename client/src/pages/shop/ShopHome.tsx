@@ -18,6 +18,9 @@ import { haptic } from '@/motion'
 import { InstallPrompt } from '@/components/InstallPrompt'
 import { PullToRefresh } from '@/components/PullToRefresh'
 import { cn, formatShortDate } from '@/lib/utils'
+import { BannerCarousel } from '@/components/home/BannerCarousel'
+import { QuickFilters } from '@/components/home/QuickFilters'
+import { ShopByUse } from '@/components/home/ShopByUse'
 
 const initials = (name: string) =>
   name
@@ -143,10 +146,12 @@ export default function ShopHome() {
 
       <div className="mx-5 mt-4 flex gap-2.5">
         <SearchBox className="min-w-0 flex-1" placeholder={S.home.searchPlaceholder} onSearch={(q) => nav(`/shop/products${q ? `?q=${encodeURIComponent(q)}` : ''}`, { viewTransition: true })} />
-        <Link to="/shop/products" viewTransition aria-label={S.home.filters} className="press flex size-[52px] shrink-0 items-center justify-center rounded-full bg-ink text-background">
+        <Link to="/shop/products?filters=open" viewTransition aria-label={S.home.filters} className="press flex size-[52px] shrink-0 items-center justify-center rounded-full bg-ink text-background">
           <SlidersHorizontal className="size-5" aria-hidden />
         </Link>
       </div>
+
+      <QuickFilters />
 
       {addr && (
         <button
@@ -163,8 +168,10 @@ export default function ShopHome() {
         </button>
       )}
 
+      <BannerCarousel paused={changing} />
       <OrderAgainCard />
       <InstallPrompt />
+      <ShopByUse />
 
       <nav aria-label={S.shop.categories} className="mt-5 flex gap-[22px] overflow-x-auto whitespace-nowrap border-b border-line px-5 text-[15px] [scrollbar-width:none]">
         {cats.isLoading ? (
