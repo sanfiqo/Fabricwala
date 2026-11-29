@@ -121,7 +121,7 @@ These were "backend foundations": empty stubs. They were reviewed and removed on
 ### Manufacturer
 - [x] P10.17 [BE] Seller dashboard API
 - [ ] P10.18 [WEB] Seller dashboard screen
-- [ ] P10.19 [BE] Bulk product upload: **CSV only (no Excel)**: template, preview, import; photos by SKU (checked by bytes and size)
+- [x] P10.19 [BE] Bulk product upload: **CSV only (no Excel)**: template, preview, import; photos by SKU (checked by bytes and size)
 - [ ] P10.20 [WEB] Bulk upload screen with error preview
 - [x] P10.21 [BE] Stock alerts and duplicate check
 - [x] P10.22 [BE] Payout statement with CSV export
@@ -188,17 +188,17 @@ Every row below names its agent ([BE] or [WEB], BE first) and says whether it ne
 - [ ] P14.1 [WEB] Black and white token swap, step 1: replace the colour tokens in `client/src/index.css` (background, ink `#0A0A0A`, mute, line, focus ring, status colours) with the values of `docs/ui-v3/css/fabricwala-bw.css`, and mirror them in `client/design-ref/tokens.json`. Tokens only: no component edits, no layout change. **Needs owner approval: yes (D1: B&W wins over charcoal ink).** Plan only so far.
 - [ ] P14.2 [WEB] Token swap, step 2: find colours written directly in `client/src` (hex values, Tailwind palette classes) and move them to tokens; run `docs/ui-v3/css/check-bw.py` and the contrast check; `npm run lint`, `npm run build`, `npm run e2e`; screenshots before and after. Starts after P14.1. **Needs owner approval: no** (follows P14.1; ask only if a component needs a real redesign).
 - [ ] P14.3 [WEB] Rebase the screens on branch `claude/vision-style` onto `main` and drop its colour-token commit (`b50a321`): bulk upload, RFQ (retailer and seller), saved products, seller storefront, legal pages, invoice rows, address book, order rating, help centre. Review each screen against the real API (some calls may be mock-only); these overlap P10.7, P10.10, P10.12, P10.14, P10.16, P10.20 and P10.30, so tick those when a screen is real. **Needs owner approval: yes (D2, and each screen before merge).**
-- [ ] P14.4 [WEB] Home (spec `26`; FM-201 to FM-204, FM-210): auto-slide banner (4 s, pause, reduced motion), shop by use, filters sheet with live count, all on the existing endpoints (banners P10.27, `GET /api/v1/products/filters`). Not here: swatch alerts, sample button, bulk estimate delivery days (they need new backend, see Phase 17). **Needs owner approval: no.**
+- [x] P14.4 [WEB] Home (spec `26`; FM-201 to FM-204, FM-210): auto-slide banner (4 s, pause, reduced motion), shop by use, filters sheet with live count, all on the existing endpoints (banners P10.27, `GET /api/v1/products/filters`). Not here: swatch alerts, sample button, bulk estimate delivery days (they need new backend, see Phase 17). **Needs owner approval: no.**
 
 ### Phase 15 — Account and verification (spec `31`, `30`, `27`)
 Rule for this phase: every Business, Retailer as well as Manufacturer, must be Approved before it can list or order (`AGENTS.md` rule 1; doc 31 was corrected). Only the GSTIN may be empty at signup.
 - [ ] P15.1 [BE] Lost-access cases (FM-103, FM-704; flow `X-01` to `X-06`, `E-05`): support case for a changed number, OTP to the new number, admin approval, all old sessions revoked, every number change logged. Then [WEB] the user screens and the admin case list. Touches the sign-in flow (protected). **Needs owner approval: yes** (voice or WhatsApp OTP provider for X-02 is an open owner decision; no auto-approval ever).
 - [ ] P15.2 [BE] Verification records and a `NeedsInfo` status on a Business, plus the flags in doc 30 (duplicate tax id, free-mail domain, no website), waiting time and a request-more-info message, added to the existing `/admin/businesses` queue (not a second queue); the retailer queue is required, not optional (FM-702, FM-703, FM-401). Then [WEB] the admin queue upgrade. New status = migration and a change next to rule 1. **Needs owner approval: yes.**
-- [ ] P15.3 [BE] Mill profile fields (capacity, lead time, response rate) and the verification list in the storefront response (`GET /api/v1/storefronts/{businessId}`; FM-301, FM-302, FM-308, spec `27`). Then [WEB] the profile screen (also P10.16). Money `decimal(18,2)`, UTC, `CreatedAt`/`UpdatedAt` on new tables. **Needs owner approval: no.**
+- [x] P15.3 [BE] Mill profile fields (capacity, lead time, response rate) and the verification list in the storefront response (`GET /api/v1/storefronts/{businessId}`; FM-301, FM-302, FM-308, spec `27`). Then [WEB] the profile screen (also P10.16). Money `decimal(18,2)`, UTC, `CreatedAt`/`UpdatedAt` on new tables. **Needs owner approval: no.**
 
 ### Phase 16 — Catalogue tools (spec `28` part A)
-- [ ] P16.1 [BE] Bulk CSV import with row validation, preview and publish: this is P10.19, done once and ticked in both places (CSV only, no Excel; FM-601). Then [WEB] P10.20. **Needs owner approval: no.**
-- [ ] P16.2 [BE] Products and orders CSV export beside the payout and report exports, with the CSV formula-injection guard (FM-602). **Needs owner approval: no.**
+- [x] P16.1 [BE] Bulk CSV import with row validation, preview and publish: this is P10.19, done once and ticked in both places (CSV only, no Excel; FM-601). Then [WEB] P10.20. **Needs owner approval: no.**
+- [x] P16.2 [BE] Products and orders CSV export beside the payout and report exports, with the CSV formula-injection guard (FM-602). **Needs owner approval: no.**
 
 ### Phase 17 — After the launch essentials (Phase 11 and P5.9 done first)
 - [ ] P17.1 [BE] Overseas buyer signup with email OTP and review status (FM-605, FM-701, spec `29`). Audit the sign-in code first (protected). An overseas buyer is a Business with a country and a type, not a new user kind or role. Then [WEB]. **Needs owner approval: yes (D4; blocked-country list; email OTP provider).**

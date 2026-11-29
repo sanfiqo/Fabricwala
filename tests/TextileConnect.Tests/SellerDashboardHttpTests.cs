@@ -55,7 +55,9 @@ public sealed class SellerDashboardHttpTests
         Assert.Equal(120, best.GetProperty("quantity").GetInt32());
         Assert.Equal(57600m, best.GetProperty("revenue").GetDecimal());
 
-        fixture.Clock.Advance(TimeSpan.FromDays(35)); // always lands in a later month
+        var now = fixture.Clock.GetUtcNow();
+        var nextMonth = new DateTimeOffset(now.Year, now.Month, 1, 12, 0, 0, TimeSpan.Zero).AddMonths(1).AddDays(14);
+        fixture.Clock.Advance(nextMonth - now); // mid next month, whatever today's date is
         await SellerOrderHttpTests.PlaceAsync(retailer);
         var later = (await DashboardAsync(seller)).GetProperty("monthlySales").EnumerateArray().ToList();
         Assert.Equal(28800m, later[5].GetProperty("sales").GetDecimal());

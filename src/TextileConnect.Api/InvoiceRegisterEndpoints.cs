@@ -42,7 +42,7 @@ public static class InvoiceRegisterEndpoints
 
     private static bool IsCsv(string? format) => string.Equals(format, "csv", StringComparison.OrdinalIgnoreCase);
 
-    private static bool TryRange(string? from, string? to, out DateOnly start, out DateOnly end)
+    internal static bool TryRange(string? from, string? to, out DateOnly start, out DateOnly end)
     {
         var today = DateOnly.FromDateTime(DateTime.UtcNow + India);
         start = default; end = default;

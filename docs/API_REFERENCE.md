@@ -171,6 +171,7 @@ Errors are always `{ "code": "...", "message": "...", "fields": { ... } }`. Requ
 | Method | Path | Who may call | Limit | Body | Returns |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/orders` | Retailer, approved business |  |  |  |
+| GET | `/api/v1/orders/export` | Retailer, approved business |  |  |  |
 | GET | `/api/v1/orders/{id}` | Retailer, approved business |  |  |  |
 | POST | `/api/v1/orders/{id}/confirm-delivery` | Retailer, approved business |  |  |  |
 | GET | `/api/v1/orders/{id}/rating` | Retailer, approved business |  |  |  |
@@ -225,6 +226,8 @@ Errors are always `{ "code": "...", "message": "...", "fields": { ... } }`. Requ
 | --- | --- | --- | --- | --- | --- |
 | POST | `/api/v1/seller/claims/{claimId}/respond` | Manufacturer, approved business |  | SellerResponse |  |
 | GET | `/api/v1/seller/dashboard` | Manufacturer, approved business |  |  |  |
+| GET | `/api/v1/seller/exports/orders` | Manufacturer, approved business |  |  |  |
+| GET | `/api/v1/seller/exports/products` | Manufacturer, approved business |  |  |  |
 | GET | `/api/v1/seller/inventory/alerts` | any signed-in user, approved business |  |  |  |
 | GET | `/api/v1/seller/inventory/duplicates` | any signed-in user, approved business |  |  |  |
 | GET | `/api/v1/seller/invoices/register` | Manufacturer, approved business |  |  |  |
@@ -238,16 +241,19 @@ Errors are always `{ "code": "...", "message": "...", "fields": { ... } }`. Requ
 | GET | `/api/v1/seller/payouts` | Manufacturer, approved business |  |  |  |
 | GET | `/api/v1/seller/products` | Manufacturer, approved business |  |  |  |
 | POST | `/api/v1/seller/products` | Manufacturer, approved business |  | SellerProductRequest |  |
-| POST | `/api/v1/seller/products/bulk/images` | any signed-in user, approved business |  | file upload |  |
-| POST | `/api/v1/seller/products/bulk/import` | any signed-in user, approved business |  | file upload |  |
-| POST | `/api/v1/seller/products/bulk/preview` | any signed-in user, approved business |  | file upload |  |
-| GET | `/api/v1/seller/products/bulk/template` | any signed-in user, approved business |  |  |  |
+| POST | `/api/v1/seller/products/bulk/images` | Manufacturer, approved business |  | file upload |  |
+| POST | `/api/v1/seller/products/bulk/import` | Manufacturer, approved business | import | file upload |  |
+| GET | `/api/v1/seller/products/bulk/imports` | Manufacturer, approved business |  |  |  |
+| POST | `/api/v1/seller/products/bulk/preview` | Manufacturer, approved business | import | file upload |  |
+| GET | `/api/v1/seller/products/bulk/template` | Manufacturer, approved business |  |  |  |
 | DELETE | `/api/v1/seller/products/{id}` | Manufacturer, approved business |  |  |  |
 | GET | `/api/v1/seller/products/{id}` | Manufacturer, approved business |  |  |  |
 | PUT | `/api/v1/seller/products/{id}` | Manufacturer, approved business |  | SellerProductRequest |  |
 | PUT | `/api/v1/seller/products/{id}/active` | Manufacturer, approved business |  | ActiveRequest |  |
 | POST | `/api/v1/seller/products/{id}/media` | Manufacturer, approved business |  | file upload |  |
 | DELETE | `/api/v1/seller/products/{id}/media/{mediaId}` | Manufacturer, approved business |  |  |  |
+| GET | `/api/v1/seller/profile` | Manufacturer |  |  |  |
+| PUT | `/api/v1/seller/profile` | Manufacturer |  | MillProfileRequest |  |
 | GET | `/api/v1/seller/quotations` | Manufacturer, approved business |  |  |  |
 | GET | `/api/v1/seller/rfqs` | Manufacturer, approved business |  |  |  |
 | GET | `/api/v1/seller/rfqs/{id}` | Manufacturer, approved business |  |  |  |

@@ -253,6 +253,7 @@ on('POST', 'businesses/me/documents', ({ form, db }) => {
 
 // Master
 on('GET', 'categories', ({ db }) => db.categories)
+on('GET', 'banners', () => [])
 on('GET', 'states', ({ db }) => db.states)
 on('GET', 'cities', ({ db, query }) =>
   db.cities.filter((c) => (query.zone === 'delivery' ? c.isDeliveryZone : query.zone === 'sourcing' ? c.isSourcingHub : true)))

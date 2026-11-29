@@ -74,6 +74,14 @@ export default function ProductListPage() {
     setDraft({ ...(Object.fromEntries(FILTER_KEYS.map((k) => [k, params.get(k) ?? ''])) as Record<FilterKey, string>), sort: params.get('sort') ?? '' })
     setOpen(true)
   }
+  // The home page's Filters chip links here with ?filters=open: open the sheet once and drop the flag, so Back does not reopen it.
+  const wantsFilters = params.get('filters') === 'open'
+  useEffect(() => {
+    if (!wantsFilters) return
+    openFilters()
+    patch({ filters: undefined })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantsFilters])
   const setD = (k: keyof Draft, v: string) => setDraft((x) => ({ ...x, [k]: x[k] === v && k !== 'minPrice' && k !== 'maxPrice' ? '' : v }))
 
   // Live count: how many products the filters in the sheet would show, before the person applies them.

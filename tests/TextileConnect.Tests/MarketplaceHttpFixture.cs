@@ -82,6 +82,7 @@ public sealed class MarketplaceHttpFixture(WebApplication app) : IAsyncDisposabl
         {
             options.RejectionStatusCode = 429;
             options.AddFixedWindowLimiter("search", limiter => { limiter.PermitLimit = SearchLimitOverride.Value ?? 60; limiter.Window = TimeSpan.FromMinutes(1); });
+            options.AddFixedWindowLimiter("import", limiter => { limiter.PermitLimit = 1000; limiter.Window = TimeSpan.FromMinutes(1); });
         });
         if (MySqlStore.CurrentConnectionString is { } mysql)
         {

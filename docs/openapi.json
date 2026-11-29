@@ -305,6 +305,46 @@
         },
         "type": "object"
       },
+      "MillProfileRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "about": {
+            "nullable": true,
+            "type": "string"
+          },
+          "capacityUnit": {
+            "$ref": "#/components/schemas/ProductUnit"
+          },
+          "certificates": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "leadTimeDays": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "machineCount": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "monthlyCapacity": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "yearEstablished": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "ModerationRequest": {
         "additionalProperties": false,
         "properties": {
@@ -2960,6 +3000,34 @@
         ]
       }
     },
+    "/api/v1/orders/export": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "testhost"
+        ]
+      }
+    },
     "/api/v1/orders/{id}": {
       "get": {
         "parameters": [
@@ -3896,6 +3964,46 @@
         ]
       }
     },
+    "/api/v1/seller/exports/orders": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "testhost"
+        ]
+      }
+    },
+    "/api/v1/seller/exports/products": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "testhost"
+        ]
+      }
+    },
     "/api/v1/seller/inventory/alerts": {
       "get": {
         "parameters": [
@@ -4352,6 +4460,15 @@
     },
     "/api/v1/seller/products/bulk/import": {
       "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "updateExisting",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "multipart/form-data": {
@@ -4385,8 +4502,36 @@
         ]
       }
     },
+    "/api/v1/seller/products/bulk/imports": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "testhost"
+        ]
+      }
+    },
     "/api/v1/seller/products/bulk/preview": {
       "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "updateExisting",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "multipart/form-data": {
@@ -4608,6 +4753,38 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "testhost"
+        ]
+      }
+    },
+    "/api/v1/seller/profile": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "testhost"
+        ]
+      },
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MillProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "OK"

@@ -156,6 +156,13 @@ export interface ProductDetail extends ProductSummary {
   variants: Variant[]
   slabs: PriceSlab[]
 }
+/** An admin-managed home banner (GET /banners): the image and where a tap goes. */
+export interface Banner {
+  id: number
+  imageUrl: string
+  link: string | null
+  sortOrder: number
+}
 export interface ProductQuery {
   q?: string
   categoryId?: number

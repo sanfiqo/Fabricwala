@@ -48,7 +48,7 @@ an input gap, not evidence that those screens have working endpoints.
 | Retailer | GST invoice list | Download only: `GET /api/v1/invoices/seller-orders/{sellerOrderId}/download` | Seller-order id and invoice type | File download; no invoice-list response | missing |
 | Seller | Ship order | `POST /api/v1/seller/orders/{id}/dispatch`; shipment/status routes | `SellerDispatch`; `ShipmentStatus` | `SellerOrderResponse`; `ShipmentResponse` | exists |
 | Seller | Edit product | No update endpoint; only create/get/delete product routes | None | No update response contract | missing |
-| Seller | Bulk upload result | `POST /api/v1/seller/products/bulk/preview`; `POST /import` | Multipart CSV/Excel file | `BulkPreview`; anonymous import result | exists |
+| Seller | Bulk upload result | `GET /api/v1/seller/products/bulk/template`; `POST /preview` (`format=csv` for the error report); `POST /import`; `GET /imports` (log); `updateExisting=true` updates own SKUs | Multipart CSV file (UTF-8, 2 MB, 2,000 rows; spec 28 columns plus `gst_rate`) | `ProductImportPreview`; `ProductImportResult`; `ProductImportLogEntry[]` | exists |
 | Seller | Bank link status | No seller payout-account status endpoint found | None | No linked-bank-account response contract | missing |
 | Seller | Ratings | Storefront includes aggregate rating; no ratings list endpoint | Business id | Storefront aggregate only | partly |
 | Admin | Admin lists | Business approval list and report export exist; no general problem-report list | Optional report kind | Business list; CSV export | partly |
