@@ -240,6 +240,45 @@ namespace TextileConnect.Infrastructure.Persistence.Migrations
                     b.ToTable("DeliveryZones");
                 });
 
+            modelBuilder.Entity("TextileConnect.Domain.Businesses.MillProfile", b =>
+                {
+                    b.Property<long>("BusinessId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("About")
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<int?>("CapacityUnit")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Certificates")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("LeadTimeDays")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MachineCount")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("MonthlyCapacity")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("YearEstablished")
+                        .HasColumnType("int");
+
+                    b.HasKey("BusinessId");
+
+                    b.ToTable("MillProfiles", (string)null);
+                });
+
             modelBuilder.Entity("TextileConnect.Domain.Businesses.PostalCode", b =>
                 {
                     b.Property<long>("Id")
@@ -1680,6 +1719,15 @@ namespace TextileConnect.Infrastructure.Persistence.Migrations
                     b.HasOne("TextileConnect.Domain.Businesses.State", null)
                         .WithMany()
                         .HasForeignKey("StateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TextileConnect.Domain.Businesses.MillProfile", b =>
+                {
+                    b.HasOne("TextileConnect.Domain.Businesses.Business", null)
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

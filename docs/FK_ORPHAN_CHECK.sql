@@ -27,6 +27,8 @@ SELECT relation, orphans FROM (
   UNION ALL
   SELECT 'Invoices.SellerOrderId -> SellerOrders.Id' AS relation, COUNT(*) AS orphans FROM `Invoices` c LEFT JOIN `SellerOrders` p ON p.`Id` = c.`SellerOrderId` WHERE p.`Id` IS NULL
   UNION ALL
+  SELECT 'MillProfiles.BusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `MillProfiles` c LEFT JOIN `Businesses` p ON p.`Id` = c.`BusinessId` WHERE p.`Id` IS NULL
+  UNION ALL
   SELECT 'OrderItems.ProductId -> Products.Id' AS relation, COUNT(*) AS orphans FROM `OrderItems` c LEFT JOIN `Products` p ON p.`Id` = c.`ProductId` WHERE p.`Id` IS NULL
   UNION ALL
   SELECT 'OrderItems.SellerOrderId -> SellerOrders.Id' AS relation, COUNT(*) AS orphans FROM `OrderItems` c LEFT JOIN `SellerOrders` p ON p.`Id` = c.`SellerOrderId` WHERE p.`Id` IS NULL

@@ -305,6 +305,46 @@
         },
         "type": "object"
       },
+      "MillProfileRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "about": {
+            "nullable": true,
+            "type": "string"
+          },
+          "capacityUnit": {
+            "$ref": "#/components/schemas/ProductUnit"
+          },
+          "certificates": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "leadTimeDays": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "machineCount": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "monthlyCapacity": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "yearEstablished": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "ModerationRequest": {
         "additionalProperties": false,
         "properties": {
@@ -4713,6 +4753,38 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "testhost"
+        ]
+      }
+    },
+    "/api/v1/seller/profile": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "testhost"
+        ]
+      },
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MillProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "OK"

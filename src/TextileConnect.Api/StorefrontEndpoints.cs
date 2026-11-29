@@ -9,7 +9,7 @@ public static class StorefrontEndpoints
 {
     public static void MapStorefrontEndpoints(this WebApplication app)
     {
-        app.MapGet("/api/v1/storefronts/{businessId:long}", async (long businessId, MarketplaceDbContext db, CancellationToken ct) =>
+        app.MapGet("/api/v1/storefronts/{businessId:long}", async (long businessId, MarketplaceDbContext db, TimeProvider clock, CancellationToken ct) =>
         {
             var business = await db.Businesses.AsNoTracking().SingleOrDefaultAsync(x => x.Id == businessId && x.BusinessType == BusinessType.Manufacturer && x.VerificationStatus == VerificationStatus.Approved && !x.IsDeleted, ct);
             if (business is null) return Results.NotFound();
@@ -18,7 +18,10 @@ public static class StorefrontEndpoints
             var productIds = products.Select(x => x.Id).ToArray();
             var prices = await db.PriceSlabs.AsNoTracking().Where(x => productIds.Contains(x.ProductId)).GroupBy(x => x.ProductId).Select(x => new { ProductId = x.Key, From = x.Min(y => y.PricePerUnit), To = x.Max(y => y.PricePerUnit) }).ToDictionaryAsync(x => x.ProductId, ct);
             var (rating, ratingCount) = await SellerRating.ForAsync(db, businessId, ct);
-            return Results.Ok(new { business = new { business.Id, business.DisplayName, business.Email, city }, rating = rating ?? 0, reviewCount = ratingCount, products = products.Select(product => new ProductSummaryResponse(product.Id, product.Slug, product.Title, product.CategoryId, business.Id, business.DisplayName, city ?? string.Empty, null, product.Moq, product.Unit, prices.GetValueOrDefault(product.Id)?.From ?? 0, prices.GetValueOrDefault(product.Id)?.To ?? 0, null, product.Status)).ToList() });
+            var reader = new MillProfileReader(db, clock);
+            var profile = await reader.ProfileAsync(businessId, ct);
+            var verification = await reader.VerificationAsync(businessId, ct);
+            return Results.Ok(new { business = new { business.Id, business.DisplayName, business.Email, city }, rating = rating ?? 0, reviewCount = ratingCount, profile, verification, products = products.Select(product => new ProductSummaryResponse(product.Id, product.Slug, product.Title, product.CategoryId, business.Id, business.DisplayName, city ?? string.Empty, null, product.Moq, product.Unit, prices.GetValueOrDefault(product.Id)?.From ?? 0, prices.GetValueOrDefault(product.Id)?.To ?? 0, null, product.Status)).ToList() });
         });
     }
 }

@@ -161,6 +161,7 @@ app.MapReturnClaimEndpoints();
 app.MapNotificationEndpoints();
 app.MapAccountEndpoints();
 app.MapStorefrontEndpoints();
+app.MapMillProfileEndpoints();
 app.MapSellerDashboardEndpoints();
 app.MapBulkProductEndpoints();
 app.MapStockAlertEndpoints();

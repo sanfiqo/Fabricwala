@@ -15,6 +15,7 @@ public sealed class MarketplaceDbContext(DbContextOptions<MarketplaceDbContext> 
     public DbSet<BusinessUser> BusinessUsers => Set<BusinessUser>();
     public DbSet<BusinessAddress> BusinessAddresses => Set<BusinessAddress>();
     public DbSet<BusinessDocument> BusinessDocuments => Set<BusinessDocument>();
+    public DbSet<MillProfile> MillProfiles => Set<MillProfile>();
     public DbSet<State> States => Set<State>();
     public DbSet<City> Cities => Set<City>();
     public DbSet<PostalCode> PostalCodes => Set<PostalCode>();
@@ -180,6 +181,14 @@ public sealed class MarketplaceDbContext(DbContextOptions<MarketplaceDbContext> 
         builder.Entity<BusinessUser>().HasIndex(x => x.UserId).IsUnique();
         builder.Entity<BusinessAddress>().HasKey(x => x.Id);
         builder.Entity<BusinessDocument>().HasKey(x => x.Id);
+        builder.Entity<MillProfile>(entity =>
+        {
+            entity.ToTable("MillProfiles");
+            entity.HasKey(x => x.BusinessId);
+            entity.Property(x => x.BusinessId).ValueGeneratedNever();
+            entity.Property(x => x.About).HasMaxLength(2000);
+            entity.Property(x => x.MonthlyCapacity).HasPrecision(18, 2);
+        });
         builder.Entity<State>().HasKey(x => x.Id);
         builder.Entity<City>().HasKey(x => x.Id);
         builder.Entity<City>().HasIndex(x => new { x.StateId, x.Name }).IsUnique();
@@ -377,6 +386,7 @@ public sealed class MarketplaceDbContext(DbContextOptions<MarketplaceDbContext> 
         Link<BusinessAddress, Business>(x => x.BusinessId);
         Link<BusinessAddress, City>(x => x.CityId);
         Link<BusinessDocument, Business>(x => x.BusinessId);
+        Link<MillProfile, Business>(x => x.BusinessId);
         Link<PayoutAccount, Business>(x => x.BusinessId);
         Link<City, State>(x => x.StateId);
         // Catalogue

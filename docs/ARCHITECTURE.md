@@ -1,7 +1,7 @@
 # ARCHITECTURE.md — TextileConnect
 
 How the system is built, as it is in the code on 17 Nov 2026. Where a part is planned but not built, it says so.
-Generated and detailed documents: [DATA_MODEL.md](DATA_MODEL.md) (every table), [API_REFERENCE.md](API_REFERENCE.md) (every route), [openapi.json](openapi.json) (the contract for the frontend), [SETTLEMENT.md](SETTLEMENT.md) (money rules), [AUDIT.md](AUDIT.md), [SEARCH.md](SEARCH.md), [MEDIA.md](MEDIA.md), [MASTER_DATA.md](MASTER_DATA.md), [SECURITY_REVIEW.md](SECURITY_REVIEW.md), [DEPLOY.md](DEPLOY.md), [TESTING.md](TESTING.md), [INVOICING.md](INVOICING.md).
+Generated and detailed documents: [DATA_MODEL.md](DATA_MODEL.md) (every table), [API_REFERENCE.md](API_REFERENCE.md) (every route), [openapi.json](openapi.json) (the contract for the frontend), [SETTLEMENT.md](SETTLEMENT.md) (money rules), [AUDIT.md](AUDIT.md), [SEARCH.md](SEARCH.md), [MEDIA.md](MEDIA.md), [MASTER_DATA.md](MASTER_DATA.md), [SECURITY_REVIEW.md](SECURITY_REVIEW.md), [DEPLOY.md](DEPLOY.md), [TESTING.md](TESTING.md), [INVOICING.md](INVOICING.md), [MILL_PROFILE.md](MILL_PROFILE.md).
 Rules for working are in `AGENTS.md`; the task list and its honest status are in `docs/PHASES.md`.
 
 ---

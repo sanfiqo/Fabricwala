@@ -252,6 +252,8 @@ Errors are always `{ "code": "...", "message": "...", "fields": { ... } }`. Requ
 | PUT | `/api/v1/seller/products/{id}/active` | Manufacturer, approved business |  | ActiveRequest |  |
 | POST | `/api/v1/seller/products/{id}/media` | Manufacturer, approved business |  | file upload |  |
 | DELETE | `/api/v1/seller/products/{id}/media/{mediaId}` | Manufacturer, approved business |  |  |  |
+| GET | `/api/v1/seller/profile` | Manufacturer |  |  |  |
+| PUT | `/api/v1/seller/profile` | Manufacturer |  | MillProfileRequest |  |
 | GET | `/api/v1/seller/quotations` | Manufacturer, approved business |  |  |  |
 | GET | `/api/v1/seller/rfqs` | Manufacturer, approved business |  |  |  |
 | GET | `/api/v1/seller/rfqs/{id}` | Manufacturer, approved business |  |  |  |
