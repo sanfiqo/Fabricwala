@@ -165,6 +165,7 @@ app.MapSellerDashboardEndpoints();
 app.MapBulkProductEndpoints();
 app.MapStockAlertEndpoints();
 app.MapPayoutEndpoints();
+app.MapDataExportEndpoints();
 app.MapAdminDashboardEndpoints();
 app.MapAdminListEndpoints();
 app.MapRetailerExtrasEndpoints();

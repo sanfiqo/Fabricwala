@@ -171,6 +171,7 @@ Errors are always `{ "code": "...", "message": "...", "fields": { ... } }`. Requ
 | Method | Path | Who may call | Limit | Body | Returns |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/orders` | Retailer, approved business |  |  |  |
+| GET | `/api/v1/orders/export` | Retailer, approved business |  |  |  |
 | GET | `/api/v1/orders/{id}` | Retailer, approved business |  |  |  |
 | POST | `/api/v1/orders/{id}/confirm-delivery` | Retailer, approved business |  |  |  |
 | GET | `/api/v1/orders/{id}/rating` | Retailer, approved business |  |  |  |
@@ -225,6 +226,8 @@ Errors are always `{ "code": "...", "message": "...", "fields": { ... } }`. Requ
 | --- | --- | --- | --- | --- | --- |
 | POST | `/api/v1/seller/claims/{claimId}/respond` | Manufacturer, approved business |  | SellerResponse |  |
 | GET | `/api/v1/seller/dashboard` | Manufacturer, approved business |  |  |  |
+| GET | `/api/v1/seller/exports/orders` | Manufacturer, approved business |  |  |  |
+| GET | `/api/v1/seller/exports/products` | Manufacturer, approved business |  |  |  |
 | GET | `/api/v1/seller/inventory/alerts` | any signed-in user, approved business |  |  |  |
 | GET | `/api/v1/seller/inventory/duplicates` | any signed-in user, approved business |  |  |  |
 | GET | `/api/v1/seller/invoices/register` | Manufacturer, approved business |  |  |  |

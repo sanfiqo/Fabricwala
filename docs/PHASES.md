@@ -198,7 +198,7 @@ Rule for this phase: every Business, Retailer as well as Manufacturer, must be A
 
 ### Phase 16 — Catalogue tools (spec `28` part A)
 - [ ] P16.1 [BE] Bulk CSV import with row validation, preview and publish: this is P10.19, done once and ticked in both places (CSV only, no Excel; FM-601). Then [WEB] P10.20. **Needs owner approval: no.**
-- [ ] P16.2 [BE] Products and orders CSV export beside the payout and report exports, with the CSV formula-injection guard (FM-602). **Needs owner approval: no.**
+- [x] P16.2 [BE] Products and orders CSV export beside the payout and report exports, with the CSV formula-injection guard (FM-602). **Needs owner approval: no.**
 
 ### Phase 17 — After the launch essentials (Phase 11 and P5.9 done first)
 - [ ] P17.1 [BE] Overseas buyer signup with email OTP and review status (FM-605, FM-701, spec `29`). Audit the sign-in code first (protected). An overseas buyer is a Business with a country and a type, not a new user kind or role. Then [WEB]. **Needs owner approval: yes (D4; blocked-country list; email OTP provider).**
