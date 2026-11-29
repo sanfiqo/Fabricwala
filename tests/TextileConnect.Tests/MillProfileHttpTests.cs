@@ -112,4 +112,22 @@ public sealed class MillProfileHttpTests
         var other = await PaymentHttpTests.JsonAsync(await otherSeller.GetAsync("/api/v1/seller/profile"));
         Assert.Equal(JsonValueKind.Null, other.GetProperty("profile").GetProperty("metrics").GetProperty("responseRatePercent").ValueKind); // no orders: no rate, not 0 %
     }
+
+    [Fact]
+    public async Task A_guest_does_not_get_the_mill_email_and_a_signed_in_buyer_doesAsync()
+    {
+        await using var fixture = await StartAsync();
+        using (var scope = fixture.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MarketplaceDbContext>();
+            db.Businesses.Single(x => x.Id == 10).Email = "sales@kapoorknits.example";
+            db.SaveChanges();
+        }
+        using var guest = await fixture.ClientAsync(null);
+        var forGuest = (await PaymentHttpTests.JsonAsync(await guest.GetAsync("/api/v1/storefronts/10"))).GetProperty("business");
+        Assert.Equal(JsonValueKind.Null, forGuest.GetProperty("email").ValueKind);
+        Assert.NotEqual(JsonValueKind.Null, forGuest.GetProperty("city").ValueKind);
+        using var retailer = await fixture.ClientAsync("Retailer", "retailer-user", 30);
+        Assert.Equal("sales@kapoorknits.example", (await PaymentHttpTests.JsonAsync(await retailer.GetAsync("/api/v1/storefronts/10"))).GetProperty("business").GetProperty("email").GetString());
+    }
 }
