@@ -4,7 +4,7 @@ namespace TextileConnect.Domain.Rfq;
 
 /// <summary>
 /// A retailer's request for a price: "I need 500 school sweaters in navy, delivered to Indore in a month". Manufacturers answer with quotations and the retailer picks one.
-/// It is open for a limited time. Status is Open, Awarded, Cancelled or Closed (by an admin); an Open request whose time has passed is shown as Expired without being rewritten.
+/// It is open for a limited time. Status is Draft, Open, Awarded, Cancelled or Closed (by an admin); an Open request whose time has passed is shown as Expired without being rewritten.
 /// </summary>
 public sealed class Rfq : ITimestamped
 {
@@ -47,11 +47,12 @@ public sealed class RfqQuotation : ITimestamped
 
 public static class RfqStatus
 {
+    public const string Draft = "Draft";
     public const string Open = "Open";
     public const string Awarded = "Awarded";
     public const string Cancelled = "Cancelled";
     public const string Closed = "Closed";
-    public static readonly IReadOnlyList<string> All = [Open, Awarded, Cancelled, Closed];
+    public static readonly IReadOnlyList<string> All = [Draft, Open, Awarded, Cancelled, Closed];
 }
 
 public static class QuotationStatus

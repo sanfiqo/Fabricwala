@@ -19,6 +19,14 @@ public static class RfqEndpoints
         var retailer = app.MapGroup("/api/v1/rfqs").RequireAuthorization("ApprovedBusiness").RequireAuthorization(p => p.RequireRole("Retailer")).RequireFeature(Feature.Rfq);
         retailer.MapPost("", async (RfqInput request, ICurrentBusiness current, IRfqService rfqs, CancellationToken ct)
             => Results.Ok(await rfqs.CreateAsync(current.RequireBusinessId(), request, ct)));
+        retailer.MapPost("/drafts", async (RfqInput request, ICurrentBusiness current, IRfqService rfqs, CancellationToken ct) =>
+            Results.Ok(await rfqs.SaveDraftAsync(current.RequireBusinessId(), null, request, ct))).Produces<RfqDetail>();
+        retailer.MapPut("/drafts/{id:long}", async (long id, RfqInput request, ICurrentBusiness current, IRfqService rfqs, CancellationToken ct) =>
+            await rfqs.SaveDraftAsync(current.RequireBusinessId(), id, request, ct) is { } draft ? Results.Ok(draft) : Results.NotFound()).Produces<RfqDetail>();
+        retailer.MapPost("/drafts/{id:long}/publish", async (long id, RfqInput request, ICurrentBusiness current, IRfqService rfqs, CancellationToken ct) =>
+            await rfqs.PublishDraftAsync(current.RequireBusinessId(), id, request, ct) is { } published ? Results.Ok(published) : Results.NotFound()).Produces<RfqDetail>();
+        retailer.MapDelete("/drafts/{id:long}", async (long id, ICurrentBusiness current, IRfqService rfqs, CancellationToken ct) =>
+            await rfqs.DeleteDraftAsync(current.RequireBusinessId(), id, ct) ? Results.NoContent() : Results.NotFound()).Produces(StatusCodes.Status204NoContent);
         retailer.MapGet("", async (string? status, int? page, int? pageSize, ICurrentBusiness current, IRfqService rfqs, CancellationToken ct) =>
             ValidPaging(page ?? 1, pageSize ?? 20) ? Results.Ok(await rfqs.ListMineAsync(current.RequireBusinessId(), status, page ?? 1, pageSize ?? 20, ct)) : Results.BadRequest());
         retailer.MapGet("/{id:long}", async (long id, ICurrentBusiness current, IRfqService rfqs, CancellationToken ct)

@@ -69,6 +69,18 @@ SELECT relation, orphans FROM (
   UNION ALL
   SELECT 'Rfqs.RetailerBusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `Rfqs` c LEFT JOIN `Businesses` p ON p.`Id` = c.`RetailerBusinessId` WHERE p.`Id` IS NULL
   UNION ALL
+  SELECT 'SampleRequestEvents.ActorBusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `SampleRequestEvents` c LEFT JOIN `Businesses` p ON p.`Id` = c.`ActorBusinessId` WHERE p.`Id` IS NULL
+  UNION ALL
+  SELECT 'SampleRequestEvents.SampleRequestId -> SampleRequests.Id' AS relation, COUNT(*) AS orphans FROM `SampleRequestEvents` c LEFT JOIN `SampleRequests` p ON p.`Id` = c.`SampleRequestId` WHERE p.`Id` IS NULL
+  UNION ALL
+  SELECT 'SampleRequests.BuyerBusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `SampleRequests` c LEFT JOIN `Businesses` p ON p.`Id` = c.`BuyerBusinessId` WHERE p.`Id` IS NULL
+  UNION ALL
+  SELECT 'SampleRequests.ProductId -> Products.Id' AS relation, COUNT(*) AS orphans FROM `SampleRequests` c LEFT JOIN `Products` p ON p.`Id` = c.`ProductId` WHERE p.`Id` IS NULL
+  UNION ALL
+  SELECT 'SampleRequests.SupplierBusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `SampleRequests` c LEFT JOIN `Businesses` p ON p.`Id` = c.`SupplierBusinessId` WHERE p.`Id` IS NULL
+  UNION ALL
+  SELECT 'SavedCatalogueSearches.BusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `SavedCatalogueSearches` c LEFT JOIN `Businesses` p ON p.`Id` = c.`BusinessId` WHERE p.`Id` IS NULL
+  UNION ALL
   SELECT 'SellerOrders.ManufacturerBusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `SellerOrders` c LEFT JOIN `Businesses` p ON p.`Id` = c.`ManufacturerBusinessId` WHERE p.`Id` IS NULL
   UNION ALL
   SELECT 'SellerOrders.OrderId -> Orders.Id' AS relation, COUNT(*) AS orphans FROM `SellerOrders` c LEFT JOIN `Orders` p ON p.`Id` = c.`OrderId` WHERE p.`Id` IS NULL

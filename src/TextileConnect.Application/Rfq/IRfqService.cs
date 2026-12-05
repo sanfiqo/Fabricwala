@@ -37,6 +37,9 @@ public interface IRfqService
 {
     // retailer
     Task<RfqDetail> CreateAsync(long retailerBusinessId, RfqInput input, CancellationToken cancellationToken = default);
+    Task<RfqDetail?> SaveDraftAsync(long retailerBusinessId, long? draftId, RfqInput input, CancellationToken cancellationToken = default);
+    Task<RfqDetail?> PublishDraftAsync(long retailerBusinessId, long draftId, RfqInput input, CancellationToken cancellationToken = default);
+    Task<bool> DeleteDraftAsync(long retailerBusinessId, long draftId, CancellationToken cancellationToken = default);
     Task<PagedResponse<RfqSummary>> ListMineAsync(long retailerBusinessId, string? status, int page, int pageSize, CancellationToken cancellationToken = default);
     Task<RfqDetail?> GetMineAsync(long retailerBusinessId, long rfqId, CancellationToken cancellationToken = default);
     Task<RfqDetail?> CancelAsync(long retailerBusinessId, long rfqId, CancellationToken cancellationToken = default);

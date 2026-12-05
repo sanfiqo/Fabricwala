@@ -217,9 +217,23 @@ Errors are always `{ "code": "...", "message": "...", "fields": { ... } }`. Requ
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/rfqs` | Retailer, approved business |  |  |  |
 | POST | `/api/v1/rfqs` | Retailer, approved business |  | RfqInput |  |
+| POST | `/api/v1/rfqs/drafts` | Retailer, approved business |  | RfqInput | RfqDetail |
+| DELETE | `/api/v1/rfqs/drafts/{id}` | Retailer, approved business |  |  |  |
+| PUT | `/api/v1/rfqs/drafts/{id}` | Retailer, approved business |  | RfqInput | RfqDetail |
+| POST | `/api/v1/rfqs/drafts/{id}/publish` | Retailer, approved business |  | RfqInput | RfqDetail |
 | GET | `/api/v1/rfqs/{id}` | Retailer, approved business |  |  |  |
 | POST | `/api/v1/rfqs/{id}/cancel` | Retailer, approved business |  |  |  |
 | POST | `/api/v1/rfqs/{id}/quotations/{quotationId}/accept` | Retailer, approved business |  |  |  |
+
+## sample-requests
+
+| Method | Path | Who may call | Limit | Body | Returns |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/sample-requests` | Retailer or Manufacturer, approved business |  |  | SummaryPagedResponse |
+| POST | `/api/v1/sample-requests` | Retailer, approved business |  | CreateSample | Detail |
+| GET | `/api/v1/sample-requests/{id}` | Retailer or Manufacturer, approved business |  |  | Detail |
+| POST | `/api/v1/sample-requests/{id}/decisions` | Retailer, approved business |  | BuyerDecision | Detail |
+| POST | `/api/v1/sample-requests/{id}/respond` | Manufacturer, approved business |  | SupplierResponse | Detail |
 
 ## saved-products
 
@@ -228,6 +242,16 @@ Errors are always `{ "code": "...", "message": "...", "fields": { ... } }`. Requ
 | GET | `/api/v1/saved-products` | Retailer, approved business |  |  |  |
 | DELETE | `/api/v1/saved-products/{productId}` | Retailer, approved business |  |  |  |
 | PUT | `/api/v1/saved-products/{productId}` | Retailer, approved business |  |  |  |
+
+## saved-searches
+
+| Method | Path | Who may call | Limit | Body | Returns |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/saved-searches` | Retailer or Manufacturer, approved business |  |  | SearchPagedResponse |
+| POST | `/api/v1/saved-searches` | Retailer or Manufacturer, approved business |  | Input | Search |
+| DELETE | `/api/v1/saved-searches/{id}` | Retailer or Manufacturer, approved business |  |  |  |
+| GET | `/api/v1/saved-searches/{id}` | Retailer or Manufacturer, approved business |  |  | Search |
+| PUT | `/api/v1/saved-searches/{id}` | Retailer or Manufacturer, approved business |  | Input | Search |
 
 ## seller
 

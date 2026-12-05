@@ -162,6 +162,8 @@ app.MapNotificationEndpoints();
 app.MapAccountEndpoints();
 app.MapStorefrontEndpoints();
 app.MapSourcingDirectoryEndpoints();
+app.MapSavedSearchEndpoints();
+app.MapSampleRequestEndpoints();
 app.MapSellerDashboardEndpoints();
 app.MapBulkProductEndpoints();
 app.MapStockAlertEndpoints();

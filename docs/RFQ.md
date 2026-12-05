@@ -44,6 +44,8 @@ A retailer says what it needs ("500 school sweaters in navy, delivered to Indore
 
 Errors use the usual `{ code, message, fields }`. Codes: `feature_off` (404), `validation_failed` (400, with `fields`), `pincode_invalid`, `pincode_unknown`, `rfq_limit_reached`, `rfq_not_open`, `quotation_not_available`, `quotation_final`, `rfq_changed` (all 409).
 
+Buyer drafts use `POST /api/v1/rfqs/drafts`, `PUT /api/v1/rfqs/drafts/{id}`, and `DELETE /api/v1/rfqs/drafts/{id}`. A draft requires a valid RFQ payload and stays visible to its buyer business only. Publish it with `POST /api/v1/rfqs/drafts/{id}/publish` and a complete payload. The open-request limit, expiry clock and supplier notifications apply at publication. The existing direct-create route still publishes immediately.
+
 ## 5. What is not built (on purpose)
 - **No payable order comes out of an accepted quotation.** A request is for goods that are often not in the catalogue, and an order line needs a catalogue product and variant. Today the two businesses are given each other's contact and deal directly. That means the platform earns no commission on these deals. Turning a quotation into an order (a "custom order" with its own lines, payment, delivery and invoice) is the next step, and a decision for the owner: whether the commission applies and how the order lines are described.
 - No attachments (tech pack, photos) and no messages inside the request. B2B-4 and B2B-9 in the plan add milestones and files.

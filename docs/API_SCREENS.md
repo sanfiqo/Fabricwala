@@ -109,6 +109,14 @@ contracts below supersede those snapshot entries; D1 will export the final OpenA
 - An approved buyer owner controls directory visibility using `GET` and `PUT /api/v1/businesses/me/buyer-directory` with `{ "listed": true }` or `false`. The default is false for new and existing businesses.
 - Approved suppliers can query opted-in buyers at `GET /api/v1/buyers` and `GET /api/v1/buyers/{id}`. The list supports `q`, `cityId`, `businessKind`, `page` and `pageSize`. Directory results contain the business ID, display name, business kind and registered city.
 
+## Saved catalogue searches and sample requests
+
+- `GET /api/v1/saved-searches` lists searches for the signed-in member within the current approved business. Use `POST /api/v1/saved-searches` to save `{ "name": "...", "filters": { "q": "...", "material": "..." } }`. Read, replace or delete an entry through `/api/v1/saved-searches/{id}`. Filters use the catalogue query contract. Saved searches restart on page one and use the current delivery context when reopened.
+- Approved buyers can request a swatch for a published catalogue product by posting `productId`, a client-generated UUID `requestKey`, and optional `note` to `/api/v1/sample-requests`. Reuse the same key only when retrying the same request. Both parties can list their requests and view a request with its event history.
+- The assigned supplier uses `POST /api/v1/sample-requests/{id}/respond` for `Accepted`, `Rejected`, and `Dispatched`. Dispatch accepts an optional `trackingReference`. A rejected request requires a note.
+- The buyer uses `POST /api/v1/sample-requests/{id}/decisions` for `Approved`, `RevisionRequested`, and `Cancelled`. Approvals and revisions follow dispatch. Revision requires a note and can reopen the supplier acceptance and dispatch flow.
+- For either action send the desired `status`, the current request `version` as `expectedVersion`, and the relevant optional details. If the version changed, refresh the request before acting again. Transitions write timeline events and in-app notifications. The API tracks the request and carries no sample pricing, payment, or courier integration.
+
 ## Authentication (B1)
 
 OTP verification returns HTTP 401 with `otp_invalid`, `otp_expired`, or `otp_attempts_exhausted`. A mismatch between the challenge and the submitted mobile number is a generic rejection. OTP request rate limits return HTTP 429. The caller should honor `Retry-After` when present.

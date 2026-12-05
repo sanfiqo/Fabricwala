@@ -30,7 +30,30 @@ public sealed class EfRfqService(MarketplaceDbContext db, IAuditTrail? audit = n
     // ---- retailer ---------------------------------------------------------------------------------------------------------------
 
     public async Task<RfqDetail> CreateAsync(long retailerBusinessId, RfqInput input, CancellationToken cancellationToken = default)
+        => (await SaveRequestAsync(retailerBusinessId, null, input, publish: true, cancellationToken))!;
+
+    public Task<RfqDetail?> SaveDraftAsync(long retailerBusinessId, long? draftId, RfqInput input, CancellationToken cancellationToken = default)
+        => SaveRequestAsync(retailerBusinessId, draftId, input, publish: false, cancellationToken);
+
+    public Task<RfqDetail?> PublishDraftAsync(long retailerBusinessId, long draftId, RfqInput input, CancellationToken cancellationToken = default)
+        => SaveRequestAsync(retailerBusinessId, draftId, input, publish: true, cancellationToken);
+
+    public async Task<bool> DeleteDraftAsync(long retailerBusinessId, long draftId, CancellationToken cancellationToken = default)
     {
+        var row = await db.Rfqs.SingleOrDefaultAsync(x => x.Id == draftId && x.RetailerBusinessId == retailerBusinessId
+            && x.Status == RfqStatus.Draft, cancellationToken);
+        if (row is null) return false;
+        db.Rfqs.Remove(row);
+        await SaveOrConflictAsync(cancellationToken);
+        return true;
+    }
+
+    private async Task<RfqDetail?> SaveRequestAsync(long retailerBusinessId, long? draftId, RfqInput input, bool publish,
+        CancellationToken cancellationToken)
+    {
+        var draft = draftId.HasValue ? await db.Rfqs.SingleOrDefaultAsync(x => x.Id == draftId
+            && x.RetailerBusinessId == retailerBusinessId && x.Status == RfqStatus.Draft, cancellationToken) : null;
+        if (draftId.HasValue && draft is null) return null;
         var now = Now;
         var title = (input.Title ?? string.Empty).Trim();
         var description = string.IsNullOrWhiteSpace(input.Description) ? null : input.Description.Trim();
@@ -43,7 +66,8 @@ public sealed class EfRfqService(MarketplaceDbContext db, IAuditTrail? audit = n
         var days = input.ExpiresInDays ?? DefaultDays;
         if (days is < 1 or > MaxDays) fields["expiresInDays"] = $"A request stays open for 1 to {MaxDays} days.";
         var unit = ProductUnit.Piece;
-        if (!string.IsNullOrWhiteSpace(input.Unit) && !Enum.TryParse(input.Unit, ignoreCase: true, out unit)) fields["unit"] = "Use Piece, Set, Metre or Kg.";
+        if (!string.IsNullOrWhiteSpace(input.Unit) && (!Enum.TryParse(input.Unit, ignoreCase: true, out unit) || !Enum.IsDefined(unit)))
+            fields["unit"] = "Use Piece, Set, Metre or Kg.";
         if (input.CategoryId is { } categoryId && !await db.Categories.AnyAsync(x => x.Id == categoryId, cancellationToken)) fields["categoryId"] = "This category does not exist.";
         if (fields.Count > 0) throw new RuleViolationException("validation_failed", "Please check the request.", 400) { Fields = fields };
 
@@ -54,20 +78,54 @@ public sealed class EfRfqService(MarketplaceDbContext db, IAuditTrail? audit = n
                            where p.Pincode == input.DeliveryPincode
                            select new { City = c.Name, State = s.Name }).FirstOrDefaultAsync(cancellationToken) ?? throw PostalDirectory.Unknown(input.DeliveryPincode);
 
-        var open = await db.Rfqs.CountAsync(x => x.RetailerBusinessId == retailerBusinessId && x.Status == RfqStatus.Open && x.ExpiresAtUtc > now, cancellationToken);
-        if (open >= MaxOpenPerRetailer)
-            throw Rule("rfq_limit_reached", $"You already have {MaxOpenPerRetailer} open requests. Close one, or wait until it expires, before you make another.", 409);
-
-        var rfq = new Domain.Rfq.Rfq
+        // Publishing and immediate creation share the same per-business admission lock.
+        await using var transaction = publish && db.Database.IsRelational()
+            ? await db.Database.BeginTransactionAsync(cancellationToken) : null;
+        if (publish)
         {
-            RetailerBusinessId = retailerBusinessId, Title = title, Description = description, CategoryId = input.CategoryId, Quantity = input.Quantity, Unit = unit,
-            TargetPricePerUnit = input.TargetPricePerUnit is null ? null : decimal.Round(input.TargetPricePerUnit.Value, 2, MidpointRounding.AwayFromZero),
-            DeliveryPincode = input.DeliveryPincode, DeliveryCity = place.City, DeliveryState = place.State, NeededByUtc = input.NeededBy,
-            ExpiresAtUtc = now.AddDays(days), CreatedAtUtc = now, UpdatedAtUtc = now
+            if (transaction is not null)
+            {
+                var buyer = await db.Businesses.FromSqlInterpolated($@"SELECT * FROM `Businesses`
+WHERE `Id` = {retailerBusinessId} AND `IsDeleted` = 0 FOR UPDATE").AsNoTracking().SingleOrDefaultAsync(cancellationToken);
+                if (buyer is null || buyer.VerificationStatus != VerificationStatus.Approved)
+                    throw Rule("business_not_approved", "An approved buyer business is required.", 403);
+            }
+
+            var open = await db.Rfqs.CountAsync(x => x.RetailerBusinessId == retailerBusinessId && x.Status == RfqStatus.Open
+                && x.ExpiresAtUtc > now, cancellationToken);
+            if (open >= MaxOpenPerRetailer)
+                throw Rule("rfq_limit_reached", $"You already have {MaxOpenPerRetailer} open requests. Close one, or wait until it expires, before you make another.", 409);
+        }
+
+        var rfq = draft ?? new Domain.Rfq.Rfq
+        {
+            RetailerBusinessId = retailerBusinessId, Title = title, DeliveryPincode = input.DeliveryPincode,
+            DeliveryCity = place.City, DeliveryState = place.State, CreatedAtUtc = now
         };
-        db.Rfqs.Add(rfq);
-        await db.SaveChangesAsync(cancellationToken);
-        audit?.Record("rfq.created", nameof(Domain.Rfq.Rfq), rfq.Id, $"quantity {rfq.Quantity}, {days} days");
+        rfq.Title = title;
+        rfq.Description = description;
+        rfq.CategoryId = input.CategoryId;
+        rfq.Quantity = input.Quantity;
+        rfq.Unit = unit;
+        rfq.TargetPricePerUnit = input.TargetPricePerUnit is null ? null
+            : decimal.Round(input.TargetPricePerUnit.Value, 2, MidpointRounding.AwayFromZero);
+        rfq.DeliveryPincode = input.DeliveryPincode;
+        rfq.DeliveryCity = place.City;
+        rfq.DeliveryState = place.State;
+        rfq.NeededByUtc = input.NeededBy;
+        rfq.Status = publish ? RfqStatus.Open : RfqStatus.Draft;
+        rfq.ExpiresAtUtc = now.AddDays(days);
+        rfq.UpdatedAtUtc = now;
+        if (draft is null) db.Rfqs.Add(rfq);
+        if (draft is null) await db.SaveChangesAsync(cancellationToken);
+        if (!publish)
+        {
+            if (draft is not null) await SaveOrConflictAsync(cancellationToken);
+            return await GetMineAsync(retailerBusinessId, rfq.Id, cancellationToken);
+        }
+
+        audit?.Record(draft is null ? "rfq.created" : "rfq.published", nameof(Domain.Rfq.Rfq), rfq.Id,
+            $"quantity {rfq.Quantity}, {days} days");
         // Tell the manufacturers who sell in the category of the request (at most MaxCategoryAlerts of them), so the request does not wait for somebody to open the feed.
         if (rfq.CategoryId is { } alertCategory)
         {
@@ -76,8 +134,9 @@ public sealed class EfRfqService(MarketplaceDbContext db, IAuditTrail? audit = n
                 .Select(b => b.Id).Take(MaxCategoryAlerts).ToListAsync(cancellationToken);
             await NotifyBusinessesAsync(approved, "New request for quotation", $"A buyer asks for {rfq.Quantity} pieces: \"{rfq.Title}\".", $"/seller/rfqs/{rfq.Id}", now, cancellationToken);
         }
-        await db.SaveChangesAsync(cancellationToken);
-        return (await GetMineAsync(retailerBusinessId, rfq.Id, cancellationToken))!;
+        await SaveOrConflictAsync(cancellationToken);
+        if (transaction is not null) await transaction.CommitAsync(cancellationToken);
+        return await GetMineAsync(retailerBusinessId, rfq.Id, cancellationToken);
     }
 
     public async Task<PagedResponse<RfqSummary>> ListMineAsync(long retailerBusinessId, string? status, int page, int pageSize, CancellationToken cancellationToken = default)
@@ -143,7 +202,7 @@ public sealed class EfRfqService(MarketplaceDbContext db, IAuditTrail? audit = n
     public async Task<RfqDetail?> GetForSellerAsync(long sellerBusinessId, long rfqId, CancellationToken cancellationToken = default)
     {
         var now = Now;
-        var rfq = await db.Rfqs.AsNoTracking().SingleOrDefaultAsync(x => x.Id == rfqId, cancellationToken);
+        var rfq = await db.Rfqs.AsNoTracking().SingleOrDefaultAsync(x => x.Id == rfqId && x.Status != RfqStatus.Draft, cancellationToken);
         if (rfq is null) return null;
         // An open request is for every manufacturer to see; a closed one only for those who quoted on it.
         var quoted = await db.RfqQuotations.AnyAsync(x => x.RfqId == rfqId && x.SellerBusinessId == sellerBusinessId, cancellationToken);
@@ -154,7 +213,7 @@ public sealed class EfRfqService(MarketplaceDbContext db, IAuditTrail? audit = n
     public async Task<RfqDetail?> QuoteAsync(long sellerBusinessId, long rfqId, QuotationInput input, CancellationToken cancellationToken = default)
     {
         var now = Now;
-        var rfq = await db.Rfqs.AsNoTracking().SingleOrDefaultAsync(x => x.Id == rfqId, cancellationToken);
+        var rfq = await db.Rfqs.AsNoTracking().SingleOrDefaultAsync(x => x.Id == rfqId && x.Status != RfqStatus.Draft, cancellationToken);
         if (rfq is null) return null;
         if (!IsOpen(rfq, now)) throw Rule("rfq_not_open", "This request is no longer open.", 409);
         var note = string.IsNullOrWhiteSpace(input.Note) ? null : input.Note.Trim();
@@ -210,7 +269,7 @@ public sealed class EfRfqService(MarketplaceDbContext db, IAuditTrail? audit = n
     public async Task<PagedResponse<RfqAdminRow>> ListAllAsync(string? status, int page, int pageSize, CancellationToken cancellationToken = default)
     {
         var now = Now;
-        var query = FilterByStatus(db.Rfqs.AsNoTracking(), status, now);
+        var query = FilterByStatus(db.Rfqs.AsNoTracking().Where(x => x.Status != RfqStatus.Draft), status, now);
         var total = await query.CountAsync(cancellationToken);
         var rows = await query.OrderByDescending(x => x.Id).Skip((page - 1) * pageSize).Take(pageSize).Select(x => new
         {
@@ -226,7 +285,7 @@ public sealed class EfRfqService(MarketplaceDbContext db, IAuditTrail? audit = n
     public async Task<bool> CloseAsync(long rfqId, string? reason, CancellationToken cancellationToken = default)
     {
         var now = Now;
-        var rfq = await db.Rfqs.SingleOrDefaultAsync(x => x.Id == rfqId, cancellationToken);
+        var rfq = await db.Rfqs.SingleOrDefaultAsync(x => x.Id == rfqId && x.Status != RfqStatus.Draft, cancellationToken);
         if (rfq is null) return false;
         if (!IsOpen(rfq, now)) throw Rule("rfq_not_open", "This request is no longer open.", 409);
         rfq.Status = RfqStatus.Closed; rfq.UpdatedAtUtc = now;
