@@ -20,7 +20,7 @@ public static class WorkOrderEndpoints
     public sealed record WorkOrderHistory(WorkOrderStage Stage, string ActorUserId, string? Note, DateTime CreatedAtUtc);
     public sealed record WorkOrderDetail(WorkOrderView Order, IReadOnlyList<WorkOrderHistory> History);
     public sealed record WorkOrderAssignee(string UserId, string DisplayName);
-    private sealed record WorkspaceMember(long BusinessId, string UserId, BusinessMemberRole Role);
+    internal sealed record WorkspaceMember(long BusinessId, string UserId, BusinessMemberRole Role);
 
     public static void MapWorkOrderEndpoints(this WebApplication app)
     {
@@ -158,8 +158,8 @@ public static class WorkOrderEndpoints
         _ => false
     };
 
-    private static Task<WorkspaceMember?> MemberAsync(ClaimsPrincipal principal, ICurrentBusiness current,
-        MarketplaceDbContext db, CancellationToken ct)
+    internal static Task<WorkspaceMember?> MemberAsync(ClaimsPrincipal principal, ICurrentBusiness current,
+        MarketplaceDbContext db, CancellationToken ct, bool productionOnly = true)
     {
         var businessId = current.RequireBusinessId();
         var userId = principal.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -168,7 +168,7 @@ public static class WorkOrderEndpoints
                 join business in db.Businesses on member.BusinessId equals business.Id
                 where member.UserId == userId && business.Id == businessId && !business.IsDeleted
                     && business.VerificationStatus == VerificationStatus.Approved
-                    && (business.BusinessKind == BusinessKind.TextileMill || business.BusinessKind == BusinessKind.Manufacturer
+                    && (!productionOnly || business.BusinessKind == BusinessKind.TextileMill || business.BusinessKind == BusinessKind.Manufacturer
                         || business.BusinessKind == BusinessKind.Tailor || business.BusinessKind == BusinessKind.GarmentFactory
                         || business.BusinessKind == null && business.BusinessType == BusinessType.Manufacturer)
                 select new WorkspaceMember(business.Id, member.UserId, member.Role)).SingleOrDefaultAsync(ct);

@@ -166,6 +166,7 @@ app.MapSavedSearchEndpoints();
 app.MapSampleRequestEndpoints();
 app.MapProjectNoteEndpoints();
 app.MapWorkOrderEndpoints();
+app.MapMaterialInventoryEndpoints();
 app.MapSellerDashboardEndpoints();
 app.MapBulkProductEndpoints();
 app.MapStockAlertEndpoints();

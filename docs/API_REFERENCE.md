@@ -153,6 +153,17 @@ Errors are always `{ "code": "...", "message": "...", "fields": { ... } }`. Requ
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/home` | public | search |  |  |
 
+## inventory
+
+| Method | Path | Who may call | Limit | Body | Returns |
+| --- | --- | --- | --- | --- | --- |
+| POST | `/api/v1/inventory/adjustments` | Retailer or Manufacturer, approved business |  | MovementInput | Movement |
+| GET | `/api/v1/inventory/movements` | Retailer or Manufacturer, approved business |  |  | MovementPagedResponse |
+| POST | `/api/v1/inventory/movements` | Retailer or Manufacturer, approved business |  | MovementInput | Movement |
+| GET | `/api/v1/inventory/stock` | Retailer or Manufacturer, approved business |  |  | StockPagedResponse |
+| POST | `/api/v1/inventory/stock` | Retailer or Manufacturer, approved business |  | NewMaterial | Stock |
+| GET | `/api/v1/inventory/stock/{id}` | Retailer or Manufacturer, approved business |  |  | Stock |
+
 ## invoices
 
 | Method | Path | Who may call | Limit | Body | Returns |
@@ -335,4 +346,6 @@ Errors are always `{ "code": "...", "message": "...", "fields": { ... } }`. Requ
 | GET | `/api/v1/work-orders/assignees` | Retailer or Manufacturer, approved business |  |  | WorkOrderAssignee[] |
 | GET | `/api/v1/work-orders/{id}` | Retailer or Manufacturer, approved business |  |  | WorkOrderDetail |
 | PUT | `/api/v1/work-orders/{id}/assignment` | Retailer or Manufacturer, approved business |  | AssignWorkOrder | WorkOrderDetail |
+| GET | `/api/v1/work-orders/{id}/consumption` | Retailer or Manufacturer, approved business |  |  | MovementPagedResponse |
+| POST | `/api/v1/work-orders/{id}/consumption` | Retailer or Manufacturer, approved business |  | ConsumptionInput | Movement |
 | POST | `/api/v1/work-orders/{id}/stage-events` | Retailer or Manufacturer, approved business |  | StageInput | WorkOrderDetail |

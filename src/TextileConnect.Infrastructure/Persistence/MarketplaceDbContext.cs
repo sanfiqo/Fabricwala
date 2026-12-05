@@ -8,6 +8,7 @@ using TextileConnect.Domain.Community;
 using TextileConnect.Domain.Notifications;
 using TextileConnect.Domain.Sampling;
 using TextileConnect.Domain.Workspaces;
+using TextileConnect.Domain.Inventory;
 
 namespace TextileConnect.Infrastructure.Persistence;
 
@@ -58,6 +59,8 @@ public sealed class MarketplaceDbContext(DbContextOptions<MarketplaceDbContext> 
     public DbSet<ProjectNote> ProjectNotes => Set<ProjectNote>();
     public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
     public DbSet<WorkOrderEvent> WorkOrderEvents => Set<WorkOrderEvent>();
+    public DbSet<RawMaterial> RawMaterials => Set<RawMaterial>();
+    public DbSet<MaterialMovement> MaterialMovements => Set<MaterialMovement>();
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
@@ -171,6 +174,7 @@ public sealed class MarketplaceDbContext(DbContextOptions<MarketplaceDbContext> 
         ConfigureRfq(builder);
         ConfigureSourcing(builder);
         ConfigureWorkspaces(builder);
+        ConfigureMaterialInventory(builder);
         ConfigureRelationships(builder);
         ConfigureHotQueryIndexes(builder);
         builder.Entity<Business>(entity =>
@@ -432,6 +436,30 @@ public sealed class MarketplaceDbContext(DbContextOptions<MarketplaceDbContext> 
         });
     }
 
+    private static void ConfigureMaterialInventory(ModelBuilder builder)
+    {
+        builder.Entity<RawMaterial>(entity =>
+        {
+            entity.Property(x => x.Sku).HasMaxLength(64).IsRequired();
+            entity.Property(x => x.Name).HasMaxLength(160).IsRequired();
+            entity.Property(x => x.OnHand).HasPrecision(18, 3);
+            entity.Property(x => x.Version).IsConcurrencyToken();
+            entity.HasIndex(x => new { x.BusinessId, x.Sku }).IsUnique();
+        });
+        builder.Entity<MaterialMovement>(entity =>
+        {
+            entity.Property(x => x.InputQuantity).HasPrecision(18, 3);
+            entity.Property(x => x.Delta).HasPrecision(18, 3);
+            entity.Property(x => x.BalanceAfter).HasPrecision(18, 3);
+            entity.Property(x => x.ActorUserId).HasMaxLength(255).IsRequired();
+            entity.Property(x => x.Note).HasMaxLength(1000);
+            entity.HasIndex(x => new { x.BusinessId, x.RequestKey }).IsUnique();
+            entity.HasIndex(x => new { x.BusinessId, x.Id });
+            entity.HasIndex(x => new { x.RawMaterialId, x.Id });
+            entity.HasIndex(x => new { x.WorkOrderId, x.Id });
+        });
+    }
+
     private static void ConfigureRelationships(ModelBuilder builder)
     {
         void Link<TDependent, TPrincipal>(System.Linq.Expressions.Expression<Func<TDependent, object?>> foreignKey)
@@ -447,6 +475,10 @@ public sealed class MarketplaceDbContext(DbContextOptions<MarketplaceDbContext> 
         Link<City, State>(x => x.StateId);
         Link<ProjectNote, Business>(x => x.BusinessId);
         Link<WorkOrder, Business>(x => x.BusinessId);
+        Link<RawMaterial, Business>(x => x.BusinessId);
+        Link<MaterialMovement, Business>(x => x.BusinessId);
+        Link<MaterialMovement, RawMaterial>(x => x.RawMaterialId);
+        Link<MaterialMovement, WorkOrder>(x => x.WorkOrderId);
         Link<SavedCatalogueSearch, Business>(x => x.BusinessId);
         Link<SampleRequest, Business>(x => x.BuyerBusinessId);
         Link<SampleRequest, Business>(x => x.SupplierBusinessId);

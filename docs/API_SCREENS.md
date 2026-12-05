@@ -125,6 +125,14 @@ contracts below supersede those snapshot entries; D1 will export the final OpenA
 - `GET /api/v1/project-notes` lists private notes for the current user and business. Create one using `POST /api/v1/project-notes` with `kind` (Design, Measurement or Collection), `title` and `body`. Read through `GET /api/v1/project-notes/{id}`.
 - Edit through `PUT /api/v1/project-notes/{id}` with `{ "note": { "kind": "...", "title": "...", "body": "..." }, "expectedVersion": 0 }`. Delete through `DELETE /api/v1/project-notes/{id}?expectedVersion=0`, replacing 0 with the current version.
 
+## Raw-material inventory and production consumption
+
+- Use `GET /api/v1/inventory/stock` to list business stock, with optional `q` (SKU or name), `page` and `pageSize`. `GET /api/v1/inventory/stock/{id}` returns the balance and version. An owner creates zero-balance material SKUs with `POST /api/v1/inventory/stock` using `sku`, `name` and `unit` (Piece, Set, Metre or Kg).
+- Owners record receipts through `POST /api/v1/inventory/movements` with a positive receipt quantity. Use `POST /api/v1/inventory/adjustments` for the absolute count found during a stock check. Adjustments require a note. These endpoints accept `materialId`, `quantity`, `expectedMaterialVersion`, a client-generated UUID `requestKey`, and `note`.
+- The owner or assigned member records a positive quantity consumed at `POST /api/v1/work-orders/{id}/consumption` while the work order is InProduction. Send the movement fields and `expectedWorkOrderVersion`. The API deducts the quantity from the raw-material balance and advances both versions in the same database save.
+- `GET /api/v1/inventory/movements` lists receipt, adjustment and consumption records, optionally filtered by `materialId` or `kind`. `GET /api/v1/work-orders/{id}/consumption` lists a job's material movements.
+- Reuse a request key only for the same movement. A replay returns the original movement. A stale version or insufficient stock produces HTTP 409. Count pieces and sets in whole units. Metres and kilograms support up to three decimal places.
+
 ## Authentication (B1)
 
 OTP verification returns HTTP 401 with `otp_invalid`, `otp_expired`, or `otp_attempts_exhausted`. A mismatch between the challenge and the submitted mobile number is a generic rejection. OTP request rate limits return HTTP 429. The caller should honor `Retry-After` when present.

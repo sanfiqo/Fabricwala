@@ -27,6 +27,12 @@ SELECT relation, orphans FROM (
   UNION ALL
   SELECT 'Invoices.SellerOrderId -> SellerOrders.Id' AS relation, COUNT(*) AS orphans FROM `Invoices` c LEFT JOIN `SellerOrders` p ON p.`Id` = c.`SellerOrderId` WHERE p.`Id` IS NULL
   UNION ALL
+  SELECT 'MaterialMovements.BusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `MaterialMovements` c LEFT JOIN `Businesses` p ON p.`Id` = c.`BusinessId` WHERE p.`Id` IS NULL
+  UNION ALL
+  SELECT 'MaterialMovements.RawMaterialId -> RawMaterials.Id' AS relation, COUNT(*) AS orphans FROM `MaterialMovements` c LEFT JOIN `RawMaterials` p ON p.`Id` = c.`RawMaterialId` WHERE p.`Id` IS NULL
+  UNION ALL
+  SELECT 'MaterialMovements.WorkOrderId -> WorkOrders.Id' AS relation, COUNT(*) AS orphans FROM `MaterialMovements` c LEFT JOIN `WorkOrders` p ON p.`Id` = c.`WorkOrderId` WHERE p.`Id` IS NULL AND c.`WorkOrderId` IS NOT NULL
+  UNION ALL
   SELECT 'OrderItems.ProductId -> Products.Id' AS relation, COUNT(*) AS orphans FROM `OrderItems` c LEFT JOIN `Products` p ON p.`Id` = c.`ProductId` WHERE p.`Id` IS NULL
   UNION ALL
   SELECT 'OrderItems.SellerOrderId -> SellerOrders.Id' AS relation, COUNT(*) AS orphans FROM `OrderItems` c LEFT JOIN `SellerOrders` p ON p.`Id` = c.`SellerOrderId` WHERE p.`Id` IS NULL
@@ -54,6 +60,8 @@ SELECT relation, orphans FROM (
   SELECT 'Products.SellerBusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `Products` c LEFT JOIN `Businesses` p ON p.`Id` = c.`SellerBusinessId` WHERE p.`Id` IS NULL
   UNION ALL
   SELECT 'ProjectNotes.BusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `ProjectNotes` c LEFT JOIN `Businesses` p ON p.`Id` = c.`BusinessId` WHERE p.`Id` IS NULL
+  UNION ALL
+  SELECT 'RawMaterials.BusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `RawMaterials` c LEFT JOIN `Businesses` p ON p.`Id` = c.`BusinessId` WHERE p.`Id` IS NULL
   UNION ALL
   SELECT 'Refunds.PaymentId -> Payments.Id' AS relation, COUNT(*) AS orphans FROM `Refunds` c LEFT JOIN `Payments` p ON p.`Id` = c.`PaymentId` WHERE p.`Id` IS NULL
   UNION ALL
