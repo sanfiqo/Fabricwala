@@ -12,7 +12,7 @@ public sealed class EfBusinessDirectory(MarketplaceDbContext db) : IBusinessDire
         if (string.IsNullOrWhiteSpace(userId)) throw new UnauthorizedAccessException();
         business = new Business
         {
-            BusinessType = business.BusinessType, LegalName = business.LegalName?.Trim() ?? string.Empty,
+            BusinessType = business.BusinessType, BusinessKind = business.BusinessKind, LegalName = business.LegalName?.Trim() ?? string.Empty,
             DisplayName = business.DisplayName?.Trim() ?? string.Empty, Phone = business.Phone?.Trim() ?? string.Empty,
             Email = string.IsNullOrWhiteSpace(business.Email) ? null : business.Email.Trim(),
             OwnerName = string.IsNullOrWhiteSpace(business.OwnerName) ? null : business.OwnerName.Trim(),

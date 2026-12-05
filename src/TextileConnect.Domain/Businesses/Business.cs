@@ -7,6 +7,8 @@ public sealed class Business
 {
     public long Id { get; set; }
     public BusinessType BusinessType { get; set; }
+    public BusinessKind? BusinessKind { get; set; }
+    public bool BuyerDirectoryListed { get; set; }
     public required string LegalName { get; set; }
     public required string DisplayName { get; set; }
     public string? Gstin { get; set; }

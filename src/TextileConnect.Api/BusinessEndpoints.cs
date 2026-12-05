@@ -17,6 +17,9 @@ public static class BusinessEndpoints
     public static void MapBusinessEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/v1/businesses").RequireAuthorization();
+        group.MapGet("/onboarding/business-kinds", () => Results.Ok(BusinessOnboarding.Options))
+            .RequireAuthorization(policy => policy.RequireRole("Retailer", "Manufacturer"))
+            .Produces<IReadOnlyList<BusinessKindOption>>();
         group.MapPost("", async (BusinessCreateRequest request, ClaimsPrincipal principal, IBusinessDirectory directory, UserManager<ApplicationUser> users, MarketplaceDbContext db) =>
         {
             var user = await users.GetUserAsync(principal);
@@ -78,7 +81,7 @@ public static class BusinessEndpoints
                        select new { item.Pincode, CityId = city.Id, City = city.Name, State = state.Name }).FirstOrDefault();
         return new(business.Id, business.BusinessType, business.LegalName, business.DisplayName,
             business.Gstin, business.Phone, business.Email, business.VerificationStatus, business.RejectionNote,
-            business.CreatedAtUtc, business.UpdatedAtUtc, address?.Pincode, address?.CityId, address?.City, address?.State, business.OwnerName);
+            business.CreatedAtUtc, business.UpdatedAtUtc, address?.Pincode, address?.CityId, address?.City, address?.State, business.OwnerName, business.BusinessKind);
     }
 
     public sealed record BusinessUpdate(string DisplayName, string? Email);

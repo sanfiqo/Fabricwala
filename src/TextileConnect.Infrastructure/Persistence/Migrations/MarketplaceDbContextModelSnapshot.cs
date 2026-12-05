@@ -31,8 +31,14 @@ namespace TextileConnect.Infrastructure.Persistence.Migrations
                     b.Property<string>("ApprovedByUserId")
                         .HasColumnType("longtext");
 
+                    b.Property<int?>("BusinessKind")
+                        .HasColumnType("int");
+
                     b.Property<int>("BusinessType")
                         .HasColumnType("int");
+
+                    b.Property<bool>("BuyerDirectoryListed")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<decimal?>("CommissionRateOverride")
                         .HasPrecision(5, 4)

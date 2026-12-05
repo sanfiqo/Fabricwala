@@ -25,6 +25,8 @@ public static class BusinessInputRules
         ValidateProfile(business.DisplayName, business.Email);
         var errors = new List<ValidationFailure>();
         if (business.BusinessType is not (BusinessType.Retailer or BusinessType.Manufacturer)) errors.Add(new("businessType", "Choose a business type."));
+        if (business.BusinessKind is { } kind && BusinessOnboarding.Find(kind)?.BusinessType != business.BusinessType)
+            errors.Add(new("businessKind", "Choose a business kind that matches the business type."));
         if (string.IsNullOrWhiteSpace(business.LegalName) || business.LegalName.Length > 200) errors.Add(new("legalName", "Enter a legal name."));
         if (business.Phone is null || !Regex.IsMatch(business.Phone, "^\\+?[1-9][0-9]{7,14}$")) errors.Add(new("phone", "Enter a valid phone number."));
         if (business.OwnerName is { Length: > 120 }) errors.Add(new("ownerName", "Enter a name up to 120 characters."));

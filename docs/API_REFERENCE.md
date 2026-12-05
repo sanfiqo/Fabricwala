@@ -92,9 +92,19 @@ Errors are always `{ "code": "...", "message": "...", "fields": { ... } }`. Requ
 | GET | `/api/v1/businesses/me/addresses` | any signed-in user |  |  |  |
 | POST | `/api/v1/businesses/me/addresses` | any signed-in user |  | BusinessAddressRequest |  |
 | PUT | `/api/v1/businesses/me/addresses/{id}/default` | any signed-in user |  |  |  |
+| GET | `/api/v1/businesses/me/buyer-directory` | Retailer, approved business |  |  | Visibility |
+| PUT | `/api/v1/businesses/me/buyer-directory` | Retailer, approved business |  | Visibility | Visibility |
 | POST | `/api/v1/businesses/me/documents` | any signed-in user |  | file upload |  |
 | GET | `/api/v1/businesses/me/documents/{id}` | any signed-in user |  |  |  |
 | POST | `/api/v1/businesses/me/users` | any signed-in user |  | StaffRequest |  |
+| GET | `/api/v1/businesses/onboarding/business-kinds` | Retailer or Manufacturer |  |  | BusinessKindOption[] |
+
+## buyers
+
+| Method | Path | Who may call | Limit | Body | Returns |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/buyers` | Manufacturer, approved business | search |  | ProfilePagedResponse |
+| GET | `/api/v1/buyers/{id}` | Manufacturer, approved business | search |  | Profile |
 
 ## cart
 
@@ -273,3 +283,11 @@ Errors are always `{ "code": "...", "message": "...", "fields": { ... } }`. Requ
 | Method | Path | Who may call | Limit | Body | Returns |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/storefronts/{businessId}` | public |  |  |  |
+
+## suppliers
+
+| Method | Path | Who may call | Limit | Body | Returns |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/suppliers` | public | search |  | ProfilePagedResponse |
+| GET | `/api/v1/suppliers/facets` | public | search |  | KindFacet[] |
+| GET | `/api/v1/suppliers/{id}` | public | search |  | Profile |

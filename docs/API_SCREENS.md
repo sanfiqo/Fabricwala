@@ -101,6 +101,14 @@ Business-rule failures keep their HTTP status but carry a specific code (always 
 These counts and the initial table record the starting audit. The completed B-task
 contracts below supersede those snapshot entries; D1 will export the final OpenAPI.
 
+## Business kinds and sourcing directories
+
+- After OTP sign-in, call `GET /api/v1/businesses/onboarding/business-kinds` for the seven available onboarding options, then submit `businessKind` with the existing fields to `POST /api/v1/businesses`. The server derives the legacy marketplace type from the kind. API clients that send only `businessType` still use the existing onboarding flow.
+- Refresh or fetch `GET /api/v1/auth/me` or `GET /api/v1/businesses/me` to read the chosen `businessKind` and verification status. A null kind represents an older registration. Choosing a kind leaves verification and permission assignment in the existing admin approval flow.
+- Public supplier directory: `GET /api/v1/suppliers`, `GET /api/v1/suppliers/{id}` and `GET /api/v1/suppliers/facets`. List filters are `q`, `cityId`, `businessKind`, `maxMoq`, `page` and `pageSize`. Facets return counts by supplier kind after the text, city and MOQ filters.
+- An approved buyer owner controls directory visibility using `GET` and `PUT /api/v1/businesses/me/buyer-directory` with `{ "listed": true }` or `false`. The default is false for new and existing businesses.
+- Approved suppliers can query opted-in buyers at `GET /api/v1/buyers` and `GET /api/v1/buyers/{id}`. The list supports `q`, `cityId`, `businessKind`, `page` and `pageSize`. Directory results contain the business ID, display name, business kind and registered city.
+
 ## Authentication (B1)
 
 OTP verification returns HTTP 401 with `otp_invalid`, `otp_expired`, or `otp_attempts_exhausted`. A mismatch between the challenge and the submitted mobile number is a generic rejection. OTP request rate limits return HTTP 429. The caller should honor `Retry-After` when present.
