@@ -832,6 +832,148 @@ namespace TextileConnect.Infrastructure.Persistence.Migrations
                     b.ToTable("RawMaterials");
                 });
 
+            modelBuilder.Entity("TextileConnect.Domain.Network.BusinessConnection", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("BuyerBlocked")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<long>("BuyerBusinessId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("BuyerReadThroughId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("RequestedByBusinessId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("SupplierBlocked")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<long>("SupplierBusinessId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("SupplierReadThroughId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestedByBusinessId");
+
+                    b.HasIndex("SupplierBusinessId");
+
+                    b.HasIndex("BuyerBusinessId", "SupplierBusinessId")
+                        .IsUnique();
+
+                    b.ToTable("BusinessConnections");
+                });
+
+            modelBuilder.Entity("TextileConnect.Domain.Network.BusinessMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<long>("BusinessConnectionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("Hidden")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<Guid>("RequestKey")
+                        .HasColumnType("char(36)");
+
+                    b.Property<long>("SenderBusinessId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SenderBusinessId");
+
+                    b.HasIndex("BusinessConnectionId", "Id");
+
+                    b.HasIndex("BusinessConnectionId", "SenderBusinessId", "RequestKey")
+                        .IsUnique();
+
+                    b.ToTable("BusinessMessages");
+                });
+
+            modelBuilder.Entity("TextileConnect.Domain.Network.BusinessMessageReport", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("BusinessMessageId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<long>("ReporterBusinessId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<string>("ReviewedByUserId")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<int>("Status")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReporterBusinessId");
+
+                    b.HasIndex("BusinessMessageId", "ReporterBusinessId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "Id");
+
+                    b.ToTable("BusinessMessageReports");
+                });
+
             modelBuilder.Entity("TextileConnect.Domain.Notifications.Notification", b =>
                 {
                     b.Property<long>("Id")
@@ -2182,6 +2324,57 @@ namespace TextileConnect.Infrastructure.Persistence.Migrations
                     b.HasOne("TextileConnect.Domain.Businesses.Business", null)
                         .WithMany()
                         .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TextileConnect.Domain.Network.BusinessConnection", b =>
+                {
+                    b.HasOne("TextileConnect.Domain.Businesses.Business", null)
+                        .WithMany()
+                        .HasForeignKey("BuyerBusinessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TextileConnect.Domain.Businesses.Business", null)
+                        .WithMany()
+                        .HasForeignKey("RequestedByBusinessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TextileConnect.Domain.Businesses.Business", null)
+                        .WithMany()
+                        .HasForeignKey("SupplierBusinessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TextileConnect.Domain.Network.BusinessMessage", b =>
+                {
+                    b.HasOne("TextileConnect.Domain.Network.BusinessConnection", null)
+                        .WithMany()
+                        .HasForeignKey("BusinessConnectionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TextileConnect.Domain.Businesses.Business", null)
+                        .WithMany()
+                        .HasForeignKey("SenderBusinessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TextileConnect.Domain.Network.BusinessMessageReport", b =>
+                {
+                    b.HasOne("TextileConnect.Domain.Network.BusinessMessage", null)
+                        .WithMany()
+                        .HasForeignKey("BusinessMessageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TextileConnect.Domain.Businesses.Business", null)
+                        .WithMany()
+                        .HasForeignKey("ReporterBusinessId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

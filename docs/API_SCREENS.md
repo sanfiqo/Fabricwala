@@ -133,6 +133,14 @@ contracts below supersede those snapshot entries; D1 will export the final OpenA
 - `GET /api/v1/inventory/movements` lists receipt, adjustment and consumption records, optionally filtered by `materialId` or `kind`. `GET /api/v1/work-orders/{id}/consumption` lists a job's material movements.
 - Reuse a request key only for the same movement. A replay returns the original movement. A stale version or insufficient stock produces HTTP 409. Count pieces and sets in whole units. Metres and kilograms support up to three decimal places.
 
+## Business connections, inbox and message moderation
+
+- The connection and inbox APIs use the `BusinessNetwork` feature switch, which defaults to off. Before production activation, agree the rules for contact sharing and the process for handling reports. The admin review queue remains available with the feature off.
+- An approved business owner uses `POST /api/v1/connections` with `businessId` to request a buyer–supplier connection. Suppliers can initiate requests with buyers that opted into the directory. `GET /api/v1/connections` lists incoming, outgoing and accepted requests.
+- Use `PUT /api/v1/connections/{id}/decision` with `status` and `expectedVersion`. The receiving owner can set Accepted or Declined, and the initiating owner can set Cancelled. Either owner can set their side of the block with `PUT /api/v1/connections/{id}/block` and `blocked` plus `expectedVersion`. Either block stops new messages and pending-request actions while preserving conversation history.
+- `GET /api/v1/conversations` lists accepted connections with per-business unread counts. The conversation ID is the connection ID. Read or send through `/api/v1/conversations/{id}/messages`; POST takes text `body` and a client-generated UUID `requestKey`. Reuse a key only when retrying the same message. `PUT /api/v1/conversations/{id}/read` takes the last displayed `throughMessageId` and advances the business read cursor.
+- To report an incoming message, post `messageId` and `reason` to `/api/v1/conversations/{id}/reports`. Admin can list reports at `GET /api/v1/admin/conversation-reports` and record Dismissed or MessageHidden with a note at `PUT /api/v1/admin/conversation-reports/{id}/review`. Hidden messages keep their timeline position and report evidence.
+
 ## Authentication (B1)
 
 OTP verification returns HTTP 401 with `otp_invalid`, `otp_expired`, or `otp_attempts_exhausted`. A mismatch between the challenge and the submitted mobile number is a generic rejection. OTP request rate limits return HTTP 429. The caller should honor `Retry-After` when present.

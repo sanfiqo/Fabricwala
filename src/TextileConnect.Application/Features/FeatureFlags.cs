@@ -8,7 +8,9 @@ public static class Feature
 {
     public const string Rfq = "Rfq";
 
-    public static readonly IReadOnlyList<string> All = [Rfq];
+    public const string BusinessNetwork = "BusinessNetwork";
+
+    public static readonly IReadOnlyList<string> All = [Rfq, BusinessNetwork];
 
     public static string SettingKey(string feature) => $"Feature.{feature}";
 }

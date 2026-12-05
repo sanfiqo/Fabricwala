@@ -9,7 +9,21 @@ SELECT relation, orphans FROM (
   UNION ALL
   SELECT 'BusinessAddresses.CityId -> Cities.Id' AS relation, COUNT(*) AS orphans FROM `BusinessAddresses` c LEFT JOIN `Cities` p ON p.`Id` = c.`CityId` WHERE p.`Id` IS NULL
   UNION ALL
+  SELECT 'BusinessConnections.BuyerBusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `BusinessConnections` c LEFT JOIN `Businesses` p ON p.`Id` = c.`BuyerBusinessId` WHERE p.`Id` IS NULL
+  UNION ALL
+  SELECT 'BusinessConnections.RequestedByBusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `BusinessConnections` c LEFT JOIN `Businesses` p ON p.`Id` = c.`RequestedByBusinessId` WHERE p.`Id` IS NULL
+  UNION ALL
+  SELECT 'BusinessConnections.SupplierBusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `BusinessConnections` c LEFT JOIN `Businesses` p ON p.`Id` = c.`SupplierBusinessId` WHERE p.`Id` IS NULL
+  UNION ALL
   SELECT 'BusinessDocuments.BusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `BusinessDocuments` c LEFT JOIN `Businesses` p ON p.`Id` = c.`BusinessId` WHERE p.`Id` IS NULL
+  UNION ALL
+  SELECT 'BusinessMessageReports.BusinessMessageId -> BusinessMessages.Id' AS relation, COUNT(*) AS orphans FROM `BusinessMessageReports` c LEFT JOIN `BusinessMessages` p ON p.`Id` = c.`BusinessMessageId` WHERE p.`Id` IS NULL
+  UNION ALL
+  SELECT 'BusinessMessageReports.ReporterBusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `BusinessMessageReports` c LEFT JOIN `Businesses` p ON p.`Id` = c.`ReporterBusinessId` WHERE p.`Id` IS NULL
+  UNION ALL
+  SELECT 'BusinessMessages.BusinessConnectionId -> BusinessConnections.Id' AS relation, COUNT(*) AS orphans FROM `BusinessMessages` c LEFT JOIN `BusinessConnections` p ON p.`Id` = c.`BusinessConnectionId` WHERE p.`Id` IS NULL
+  UNION ALL
+  SELECT 'BusinessMessages.SenderBusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `BusinessMessages` c LEFT JOIN `Businesses` p ON p.`Id` = c.`SenderBusinessId` WHERE p.`Id` IS NULL
   UNION ALL
   SELECT 'BusinessUsers.BusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `BusinessUsers` c LEFT JOIN `Businesses` p ON p.`Id` = c.`BusinessId` WHERE p.`Id` IS NULL
   UNION ALL

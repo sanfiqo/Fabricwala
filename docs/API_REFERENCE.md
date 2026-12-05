@@ -39,6 +39,8 @@ Errors are always `{ "code": "...", "message": "...", "fields": { ... } }`. Requ
 | GET | `/api/v1/admin/claims/{id}` | Admin |  |  |  |
 | GET | `/api/v1/admin/claims/{id}/photos/{photoId}` | Admin |  |  |  |
 | GET | `/api/v1/admin/commission` | Admin |  |  |  |
+| GET | `/api/v1/admin/conversation-reports` | Admin |  |  | AdminReportPagedResponse |
+| PUT | `/api/v1/admin/conversation-reports/{id}/review` | Admin |  | ReviewInput | ReportReceipt |
 | GET | `/api/v1/admin/dashboard` | Admin |  |  |  |
 | PUT | `/api/v1/admin/features/{name}` | Admin |  | FeatureSwitch |  |
 | GET | `/api/v1/admin/invoices/register` | Admin |  |  |  |
@@ -132,6 +134,25 @@ Errors are always `{ "code": "...", "message": "...", "fields": { ... } }`. Requ
 | Method | Path | Who may call | Limit | Body | Returns |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/cities` | public |  |  |  |
+
+## connections
+
+| Method | Path | Who may call | Limit | Body | Returns |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/connections` | Retailer or Manufacturer, approved business | search |  | ConnectionViewPagedResponse |
+| POST | `/api/v1/connections` | Retailer or Manufacturer, approved business | search | RequestInput | ConnectionView |
+| PUT | `/api/v1/connections/{id}/block` | Retailer or Manufacturer, approved business | search | BlockInput | ConnectionView |
+| PUT | `/api/v1/connections/{id}/decision` | Retailer or Manufacturer, approved business | search | DecisionInput | ConnectionView |
+
+## conversations
+
+| Method | Path | Who may call | Limit | Body | Returns |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/conversations` | Retailer or Manufacturer, approved business | search |  | InboxRowPagedResponse |
+| GET | `/api/v1/conversations/{id}/messages` | Retailer or Manufacturer, approved business | search |  | MessageViewPagedResponse |
+| POST | `/api/v1/conversations/{id}/messages` | Retailer or Manufacturer, approved business | search | MessageInput | MessageView |
+| PUT | `/api/v1/conversations/{id}/read` | Retailer or Manufacturer, approved business | search | ReadCursor |  |
+| POST | `/api/v1/conversations/{id}/reports` | Retailer or Manufacturer, approved business | search | ReportInput | ReportReceipt |
 
 ## features
 

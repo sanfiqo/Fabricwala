@@ -167,6 +167,8 @@ app.MapSampleRequestEndpoints();
 app.MapProjectNoteEndpoints();
 app.MapWorkOrderEndpoints();
 app.MapMaterialInventoryEndpoints();
+app.MapBusinessConnectionEndpoints();
+app.MapBusinessConversationEndpoints();
 app.MapSellerDashboardEndpoints();
 app.MapBulkProductEndpoints();
 app.MapStockAlertEndpoints();

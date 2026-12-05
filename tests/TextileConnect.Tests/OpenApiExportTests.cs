@@ -42,7 +42,7 @@ public sealed class OpenApiExportTests
         {
             app.UseSwagger();
             app.MapAdminEndpoints(); app.MapFeatureEndpoints(); app.MapRfqEndpoints(); app.MapInvoiceRegisterEndpoints(); app.MapProductEndpoints(); app.MapLandedCostEndpoints(); app.MapInvoiceEndpoints(); app.MapReturnClaimEndpoints();
-            app.MapNotificationEndpoints(); app.MapAccountEndpoints(); app.MapStorefrontEndpoints(); app.MapSourcingDirectoryEndpoints(); app.MapSavedSearchEndpoints(); app.MapSampleRequestEndpoints(); app.MapProjectNoteEndpoints(); app.MapWorkOrderEndpoints(); app.MapMaterialInventoryEndpoints(); app.MapSellerDashboardEndpoints(); app.MapBulkProductEndpoints();
+            app.MapNotificationEndpoints(); app.MapAccountEndpoints(); app.MapStorefrontEndpoints(); app.MapSourcingDirectoryEndpoints(); app.MapSavedSearchEndpoints(); app.MapSampleRequestEndpoints(); app.MapProjectNoteEndpoints(); app.MapWorkOrderEndpoints(); app.MapMaterialInventoryEndpoints(); app.MapBusinessConnectionEndpoints(); app.MapBusinessConversationEndpoints(); app.MapSellerDashboardEndpoints(); app.MapBulkProductEndpoints();
             app.MapStockAlertEndpoints(); app.MapPayoutEndpoints(); app.MapAdminDashboardEndpoints(); app.MapAdminReportEndpoints(); app.MapProductModerationEndpoints();
             app.MapCategoryBannerEndpoints(); app.MapBusinessSuspensionEndpoints(); app.MapAdminListEndpoints(); app.MapRetailerExtrasEndpoints(); app.MapCartEndpoints(); app.MapOrderEndpoints(); app.MapPaymentEndpoints(); app.MapHealthEndpoints();
         }, builder =>

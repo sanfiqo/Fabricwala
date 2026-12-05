@@ -9,6 +9,7 @@ using TextileConnect.Domain.Notifications;
 using TextileConnect.Domain.Sampling;
 using TextileConnect.Domain.Workspaces;
 using TextileConnect.Domain.Inventory;
+using TextileConnect.Domain.Network;
 
 namespace TextileConnect.Infrastructure.Persistence;
 
@@ -61,6 +62,9 @@ public sealed class MarketplaceDbContext(DbContextOptions<MarketplaceDbContext> 
     public DbSet<WorkOrderEvent> WorkOrderEvents => Set<WorkOrderEvent>();
     public DbSet<RawMaterial> RawMaterials => Set<RawMaterial>();
     public DbSet<MaterialMovement> MaterialMovements => Set<MaterialMovement>();
+    public DbSet<BusinessConnection> BusinessConnections => Set<BusinessConnection>();
+    public DbSet<BusinessMessage> BusinessMessages => Set<BusinessMessage>();
+    public DbSet<BusinessMessageReport> BusinessMessageReports => Set<BusinessMessageReport>();
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
@@ -175,6 +179,7 @@ public sealed class MarketplaceDbContext(DbContextOptions<MarketplaceDbContext> 
         ConfigureSourcing(builder);
         ConfigureWorkspaces(builder);
         ConfigureMaterialInventory(builder);
+        ConfigureBusinessNetwork(builder);
         ConfigureRelationships(builder);
         ConfigureHotQueryIndexes(builder);
         builder.Entity<Business>(entity =>
@@ -460,6 +465,32 @@ public sealed class MarketplaceDbContext(DbContextOptions<MarketplaceDbContext> 
         });
     }
 
+    private static void ConfigureBusinessNetwork(ModelBuilder builder)
+    {
+        builder.Entity<BusinessConnection>(entity =>
+        {
+            entity.Property(x => x.Version).IsConcurrencyToken();
+            entity.Property(x => x.BuyerReadThroughId).IsConcurrencyToken();
+            entity.Property(x => x.SupplierReadThroughId).IsConcurrencyToken();
+            entity.HasIndex(x => new { x.BuyerBusinessId, x.SupplierBusinessId }).IsUnique();
+        });
+        builder.Entity<BusinessMessage>(entity =>
+        {
+            entity.Property(x => x.Body).HasMaxLength(2000).IsRequired();
+            entity.HasIndex(x => new { x.BusinessConnectionId, x.SenderBusinessId, x.RequestKey }).IsUnique();
+            entity.HasIndex(x => new { x.BusinessConnectionId, x.Id });
+        });
+        builder.Entity<BusinessMessageReport>(entity =>
+        {
+            entity.Property(x => x.Reason).HasMaxLength(1000).IsRequired();
+            entity.Property(x => x.ReviewNote).HasMaxLength(1000);
+            entity.Property(x => x.ReviewedByUserId).HasMaxLength(255);
+            entity.Property(x => x.Status).IsConcurrencyToken();
+            entity.HasIndex(x => new { x.BusinessMessageId, x.ReporterBusinessId }).IsUnique();
+            entity.HasIndex(x => new { x.Status, x.Id });
+        });
+    }
+
     private static void ConfigureRelationships(ModelBuilder builder)
     {
         void Link<TDependent, TPrincipal>(System.Linq.Expressions.Expression<Func<TDependent, object?>> foreignKey)
@@ -479,6 +510,13 @@ public sealed class MarketplaceDbContext(DbContextOptions<MarketplaceDbContext> 
         Link<MaterialMovement, Business>(x => x.BusinessId);
         Link<MaterialMovement, RawMaterial>(x => x.RawMaterialId);
         Link<MaterialMovement, WorkOrder>(x => x.WorkOrderId);
+        Link<BusinessConnection, Business>(x => x.BuyerBusinessId);
+        Link<BusinessConnection, Business>(x => x.SupplierBusinessId);
+        Link<BusinessConnection, Business>(x => x.RequestedByBusinessId);
+        Link<BusinessMessage, BusinessConnection>(x => x.BusinessConnectionId);
+        Link<BusinessMessage, Business>(x => x.SenderBusinessId);
+        Link<BusinessMessageReport, BusinessMessage>(x => x.BusinessMessageId);
+        Link<BusinessMessageReport, Business>(x => x.ReporterBusinessId);
         Link<SavedCatalogueSearch, Business>(x => x.BusinessId);
         Link<SampleRequest, Business>(x => x.BuyerBusinessId);
         Link<SampleRequest, Business>(x => x.SupplierBusinessId);
