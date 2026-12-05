@@ -66,7 +66,7 @@ public sealed class IdentityTests
     {
         public int VerificationCount { get; private set; }
         public Task<Guid> RequestMobileCodeAsync(string mobileE164, string clientIp, CancellationToken cancellationToken = default) => Task.FromResult(expectedId);
-        public Task<OtpVerificationResult> VerifyAsync(Guid challengeId, string code, CancellationToken cancellationToken = default)
+        public Task<OtpVerificationResult> VerifyAsync(Guid challengeId, string mobileE164, string code, CancellationToken cancellationToken = default)
         { VerificationCount++; return Task.FromResult(challengeId == expectedId ? result : OtpVerificationResult.NotFound); }
     }
 

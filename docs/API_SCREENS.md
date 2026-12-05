@@ -103,6 +103,8 @@ contracts below supersede those snapshot entries; D1 will export the final OpenA
 
 ## Authentication (B1)
 
+OTP verification returns HTTP 401 with `otp_invalid`, `otp_expired`, or `otp_attempts_exhausted`. A mismatch between the challenge and the submitted mobile number is a generic rejection. OTP request rate limits return HTTP 429. The caller should honor `Retry-After` when present.
+
 Use `GET /api/v1/auth/csrf` and keep its cookie; send the returned token in
 `X-CSRF-TOKEN` on every JSON/form mutation, including OTP request/verify, refresh,
 and logout. Get a fresh token after sign-in because it is bound to the user.

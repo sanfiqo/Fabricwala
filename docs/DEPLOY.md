@@ -27,7 +27,7 @@ Set as environment variables (`__` for `:`) or the host's secret store. Never pu
 | `Storage__R2__AccountId`, `AccessKeyId`, `SecretAccessKey`, `BucketName` | when built | real file storage (not built yet) |
 | `Serilog__WriteTo__...` | optional | log destination; the default is one JSON line per event on the console |
 
-**The app refuses to start in Production while a development adapter is in place** (`ProductionAdapterGuard`): file storage, payment gateway and OTP sender. Today the real OTP sender (MSG91) and real storage (R2) do not exist, so **a Production start fails by design** until F3 is done. For a staging trial use Development inside a private network only, never with real customers.
+**The app refuses to start in Production while a development adapter is in place** (`ProductionAdapterGuard`): file storage, payment gateway and OTP sender. MSG91 delivery is available when configured with an approved SMS template. The production file storage adapter is still pending, so **a Production start fails by design** until it is configured. For a staging trial use Development inside a private network only, never with real customers.
 
 ## 3. First deployment
 1. Build: `docker build -t textileconnect-api .` (multi-stage; the final image runs as a non-root user).

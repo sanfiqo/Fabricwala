@@ -26,7 +26,7 @@ Owners of work: [BE] backend, folders `src/` and `tests/`; [WEB] the web app, fo
 - [x] P1.4 Cookie + antiforgery + claims factory + cookie validator as `AddSanfiqoIdentity()` / `MapSanfiqoAuthEndpoints()`
 - [x] P1.5 Options class for all settings
 - [x] P1.6 Roles Admin, Retailer, Manufacturer seeded at startup. (Admin MFA is still a TODO.)
-- [x] P1.7 OTP delivery interface with a Development fake sender. **The real MSG91 sender does not exist** (P5.9, P11.1, F3.2).
+- [x] P1.7 OTP delivery interface with a Development fake sender. The MSG91 sender is available by configuration; live delivery approval remains open (P5.9, P11.1, F3.2).
 - [x] P1.8 Wired into the Api; initial migration
 - [x] P1.9 End to end OTP login tests, wrong code locks after 5 tries
 - [x] P1.10 Data Protection keys are persisted in the identity database (`PersistKeysToDbContext`) and a test proves it (`DataProtectionKeysTests`: stored in the database, a restarted instance opens what the first one sealed). **Not encrypted at rest yet** (needs a certificate, F3.6)
@@ -143,7 +143,7 @@ These were "backend foundations": empty stubs. They were reviewed and removed on
 ## Phase 11 — Production readiness (before launch)
 (The same work, with its exact status, is Phase F3 and F9 of the completion plan below.)
 
-- [ ] P11.1 [BE] Real MSG91 OTP sender — needs account (F3.2)
+- [ ] P11.1 [BE] Enable and validate live MSG91 OTP delivery with an approved template and account (F3.2)
 - [ ] P11.2 [BE] Razorpay live mode + Route linked accounts — needs account (F3.4, F3.5)
 - [ ] P11.3 [BE] WhatsApp Cloud API sender — needs Meta verification (F3.3)
 - [ ] P11.4 [BE] File storage on Cloudflare R2 or Azure Blob with signed URLs — needs account (F3.1). **Without it the app refuses to start in Production** (`ProductionAdapterGuard`).
@@ -276,7 +276,7 @@ Owner decisions (17 Nov 2026): delete RFQ, delete product reviews, delete group 
 ### Phase F3 - Real adapters
 Owner has only Razorpay test keys (17 Nov 2026); MSG91, R2, WhatsApp and Route are not started because each needs an account.
 - [ ] F3.4 Razorpay in test mode: the client now sends per-call credentials (the shared header was a race), cuts receipts to Razorpay's 40 characters, returns Razorpay's own reason on refusal (`PaymentGatewayException`, no key in it), turns a gateway failure at payment start into `payment_gateway_unavailable`, and the key id sent to the client now follows the documented `Payments:Razorpay:KeyId` name (it used to fall back to `dev_key`). 11 tests against a fake server. **One real test-mode order was created** (`RAZORPAY_LIVE_TEST=1`). Not yet tried against the real service: a refund, a webhook delivery (needs the webhook secret and a public URL), the checkout popup with the frontend.
-- [ ] F3.1 R2 storage, F3.2 MSG91, F3.3 WhatsApp, F3.5 Route payouts, F3.6 key encryption: waiting for accounts.
+- [ ] F3.1 R2 storage, F3.2 live MSG91 validation, F3.3 WhatsApp, F3.5 Route payouts, F3.6 key encryption: waiting for accounts.
 
 ### Night work 17 Nov 2026 (autonomous, branch `backend/night-17-nov`, not pushed)
 - [x] Admin audit log can be read (`GET /api/v1/admin/audit-log`) and a seller own commission rate can be set (`PUT /api/v1/admin/sellers/{id}/commission-rate`, audited).

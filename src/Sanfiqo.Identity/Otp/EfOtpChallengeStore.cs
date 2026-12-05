@@ -134,13 +134,14 @@ public sealed class EfOtpChallengeStore : IOtpChallengeStore
         await transaction.CommitAsync(cancellationToken);
     }
 
-    public async Task<OtpVerificationResult> VerifyAsync(Guid challengeId, string code, int maximumWrongAttempts,
+    public async Task<OtpVerificationResult> VerifyAsync(Guid challengeId, string mobileE164, string code, int maximumWrongAttempts,
         DateTimeOffset now, CancellationToken cancellationToken)
     {
         await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
         await LockOtpWritesAsync(cancellationToken);
         var challenge = await _db.OtpChallenges.SingleOrDefaultAsync(x => x.Id == challengeId, cancellationToken);
-        if (challenge is null)
+        // Check destination before reporting challenge state or changing its attempt count.
+        if (challenge is null || !FixedEquals(challenge.MobileHash, _policy.Hash(mobileE164)))
         {
             await transaction.CommitAsync(cancellationToken);
             return OtpVerificationResult.NotFound;

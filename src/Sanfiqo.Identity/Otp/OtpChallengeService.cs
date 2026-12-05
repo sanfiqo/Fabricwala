@@ -44,11 +44,11 @@ public sealed class OtpChallengeService(
         }
     }
 
-    public Task<OtpVerificationResult> VerifyAsync(Guid challengeId, string code, CancellationToken cancellationToken = default)
+    public Task<OtpVerificationResult> VerifyAsync(Guid challengeId, string mobileE164, string code, CancellationToken cancellationToken = default)
     {
         if (challengeId == Guid.Empty || code is null || code.Length != 6 || code.Any(c => c is < '0' or > '9'))
             return Task.FromResult(OtpVerificationResult.Invalid);
-        return store.VerifyAsync(challengeId, code, policy.MaximumWrongAttempts, DateTimeOffset.UtcNow, cancellationToken);
+        return store.VerifyAsync(challengeId, mobileE164, code, policy.MaximumWrongAttempts, DateTimeOffset.UtcNow, cancellationToken);
     }
 
 }

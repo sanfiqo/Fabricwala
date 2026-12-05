@@ -10,10 +10,12 @@ public enum OtpVerificationResult
     NotFound
 }
 
+public sealed record OtpVerificationError(string Code, string Message);
+
 public interface IOtpChallenges
 {
     Task<Guid> RequestMobileCodeAsync(string mobileE164, string clientIp, CancellationToken cancellationToken = default);
-    Task<OtpVerificationResult> VerifyAsync(Guid challengeId, string code, CancellationToken cancellationToken = default);
+    Task<OtpVerificationResult> VerifyAsync(Guid challengeId, string mobileE164, string code, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Only challenge material is returned. The code and destination are never returned.</summary>
@@ -23,7 +25,7 @@ public interface IOtpChallengeStore
         DateTimeOffset now, CancellationToken cancellationToken);
     Task<bool> CompleteDeliveryAsync(Guid reservationId, DateTimeOffset now, CancellationToken cancellationToken);
     Task FailDeliveryAsync(Guid reservationId, DateTimeOffset now, CancellationToken cancellationToken);
-    Task<OtpVerificationResult> VerifyAsync(Guid challengeId, string code, int maximumWrongAttempts,
+    Task<OtpVerificationResult> VerifyAsync(Guid challengeId, string mobileE164, string code, int maximumWrongAttempts,
         DateTimeOffset now, CancellationToken cancellationToken);
 }
 

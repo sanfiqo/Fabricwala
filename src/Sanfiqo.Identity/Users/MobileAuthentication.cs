@@ -9,7 +9,8 @@ public enum MobileAuthenticationStatus
     Unavailable
 }
 
-public sealed record MobileAuthenticationResult(MobileAuthenticationStatus Status, string? UserId = null);
+public sealed record MobileAuthenticationResult(MobileAuthenticationStatus Status, string? UserId = null,
+    OtpVerificationResult? FailureReason = null);
 
 public enum VerifiedMobileAccountStatus
 {
@@ -55,9 +56,9 @@ public sealed class MobileAuthenticationService(
             || !UserContactNormalizer.TryNormalize(UserContactKind.Mobile, mobile, out var normalized))
             return new(MobileAuthenticationStatus.Rejected);
 
-        var verification = await challenges.VerifyAsync(challengeId, code, cancellationToken);
+        var verification = await challenges.VerifyAsync(challengeId, normalized.Value, code, cancellationToken);
         if (verification != OtpVerificationResult.Accepted)
-            return new(MobileAuthenticationStatus.Rejected);
+            return new(MobileAuthenticationStatus.Rejected, FailureReason: verification);
 
         string proof;
         try

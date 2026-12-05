@@ -1,7 +1,6 @@
 using Sanfiqo.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 
 namespace Sanfiqo.Identity;
 
@@ -45,6 +44,10 @@ public static class OtpRegistration
             services.AddSingleton<IOtpSender>(sp => sp.GetRequiredService<FakeOtpDelivery>());
             services.AddSingleton<ILocalOtpInspection>(sp => sp.GetRequiredService<FakeOtpDelivery>());
         }
+        else if (provider.Equals("Msg91", StringComparison.OrdinalIgnoreCase))
+        {
+            AddMsg91Delivery(services, configuration);
+        }
         else if (provider.Equals("Unconfigured", StringComparison.OrdinalIgnoreCase))
         {
             services.AddSingleton<IOtpDelivery, UnconfiguredOtpDelivery>();
@@ -56,5 +59,33 @@ public static class OtpRegistration
         }
 
         return services;
+    }
+
+    private static void AddMsg91Delivery(IServiceCollection services, IConfiguration configuration)
+    {
+        var authKey = configuration["Otp:Msg91:AuthKey"]?.Trim();
+        var templateId = configuration["Otp:Msg91:TemplateId"]?.Trim();
+        var otpVariable = configuration["Otp:Msg91:OtpVariable"]?.Trim() ?? "OTP";
+        if (string.IsNullOrWhiteSpace(authKey) || authKey.Contains('\r') || authKey.Contains('\n'))
+            throw new InvalidOperationException("Configure a valid Otp:Msg91:AuthKey.");
+        if (string.IsNullOrWhiteSpace(templateId))
+            throw new InvalidOperationException("Configure Otp:Msg91:TemplateId with the approved SMS template ID.");
+        if (otpVariable.Length == 0 || !otpVariable.All(c => char.IsAsciiLetterOrDigit(c) || c == '_')
+            || otpVariable.Equals("mobiles", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Configure Otp:Msg91:OtpVariable with the OTP field name in the SMS template.");
+
+        const string clientName = "Sanfiqo.Identity.Msg91";
+        services.AddHttpClient(clientName, client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(10);
+            client.MaxResponseContentBufferSize = 16 * 1024;
+        })
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
+            .RemoveAllLoggers();
+
+        services.AddScoped<Msg91OtpDelivery>(provider => new Msg91OtpDelivery(
+            provider.GetRequiredService<IHttpClientFactory>().CreateClient(clientName), authKey, templateId, otpVariable));
+        services.AddScoped<IOtpDelivery>(provider => provider.GetRequiredService<Msg91OtpDelivery>());
+        services.AddScoped<IOtpSender>(provider => provider.GetRequiredService<Msg91OtpDelivery>());
     }
 }

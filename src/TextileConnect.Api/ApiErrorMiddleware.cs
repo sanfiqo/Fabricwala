@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Antiforgery;
+using Sanfiqo.Identity;
 
 namespace TextileConnect.Api;
 
@@ -59,6 +60,10 @@ public sealed class ApiErrorMiddleware(RequestDelegate next, ILogger<ApiErrorMid
         {
             context.Response.ContentLength = null;
             context.Response.ContentType = "application/json";
+            if (error is null && context.Response.StatusCode == StatusCodes.Status401Unauthorized
+                && context.Features.Get<OtpVerificationError>() is { } otp)
+                error = new ApiErrorResponse(otp.Code, otp.Message);
+
             // HEAD has the same status and headers, without a response body.
             if (!HttpMethods.IsHead(context.Request.Method))
                 await context.Response.WriteAsJsonAsync(error ?? ApiErrorResponse.ForStatus(context.Response.StatusCode), context.RequestAborted);

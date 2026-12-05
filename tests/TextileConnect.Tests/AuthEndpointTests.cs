@@ -36,6 +36,7 @@ public sealed class AuthEndpointTests
         Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync("/api/v1/auth/otp/request", new { phoneNumber = Fixture.Phone })).StatusCode);
         var invalid = await client.PostAsJsonAsync("/api/v1/auth/otp/verify", new { phoneNumber = Fixture.Phone, code = "000000" });
         Assert.Equal(HttpStatusCode.Unauthorized, invalid.StatusCode);
+        Assert.Equal("otp_invalid", (await invalid.Content.ReadFromJsonAsync<ApiErrorResponse>())!.Code);
         var verified = await client.PostAsJsonAsync("/api/v1/auth/otp/verify", new { phoneNumber = Fixture.Phone, code = "123456" });
         Assert.Equal(HttpStatusCode.OK, verified.StatusCode);
         var profile = await verified.Content.ReadFromJsonAsync<AuthProfileResponse>();
@@ -75,6 +76,23 @@ public sealed class AuthEndpointTests
             Assert.Equal(HttpStatusCode.TooManyRequests, response!.StatusCode);
             Assert.Equal("rate_limited", (await response.Content.ReadFromJsonAsync<ApiErrorResponse>())!.Code);
         }
+    }
+
+    [Theory]
+    [InlineData("000001", "otp_expired")]
+    [InlineData("000002", "otp_attempts_exhausted")]
+    public async Task Verification_failures_keep_the_401_status_and_return_a_specific_codeAsync(
+        string otp, string errorCode)
+    {
+        await using var fixture = await Fixture.StartAsync("Retailer");
+        using var client = fixture.Client;
+        await SetCsrfAsync(client);
+        using var request = await client.PostAsJsonAsync("/api/v1/auth/otp/request", new { phoneNumber = Fixture.Phone });
+        Assert.Equal(HttpStatusCode.NoContent, request.StatusCode);
+        using var response = await client.PostAsJsonAsync("/api/v1/auth/otp/verify", new { phoneNumber = Fixture.Phone, code = otp });
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(errorCode, (await response.Content.ReadFromJsonAsync<ApiErrorResponse>())!.Code);
+        Assert.False(response.Headers.Contains("Set-Cookie"));
     }
 
     private static async Task SetCsrfAsync(HttpClient client)
@@ -144,8 +162,18 @@ public sealed class AuthEndpointTests
         public string UserId { get; } = Guid.NewGuid().ToString();
         public Task<Guid> RequestMobileCodeAsync(string mobile, string clientIp, CancellationToken cancellationToken = default) => Task.FromResult(challenge);
         public Task<MobileAuthenticationResult> CompleteMobileSignInAsync(Guid challengeId, string mobile, string code, CancellationToken cancellationToken = default)
-            => Task.FromResult(challengeId == challenge && mobile == Fixture.Phone && code == "123456"
-                ? new MobileAuthenticationResult(MobileAuthenticationStatus.Authenticated, UserId)
-                : new MobileAuthenticationResult(MobileAuthenticationStatus.Rejected));
+        {
+            if (challengeId != challenge || mobile != Fixture.Phone)
+                return Task.FromResult(new MobileAuthenticationResult(MobileAuthenticationStatus.Rejected));
+
+            var result = code switch
+            {
+                "123456" => new MobileAuthenticationResult(MobileAuthenticationStatus.Authenticated, UserId),
+                "000001" => new MobileAuthenticationResult(MobileAuthenticationStatus.Rejected, FailureReason: OtpVerificationResult.Expired),
+                "000002" => new MobileAuthenticationResult(MobileAuthenticationStatus.Rejected, FailureReason: OtpVerificationResult.AttemptsExhausted),
+                _ => new MobileAuthenticationResult(MobileAuthenticationStatus.Rejected)
+            };
+            return Task.FromResult(result);
+        }
     }
 }

@@ -47,7 +47,7 @@ public static class SanfiqoAuthEndpoints
                 request.Code, cancellationToken);
             if (result.Status == MobileAuthenticationStatus.Unavailable) return Results.StatusCode(503);
             if (result.Status != MobileAuthenticationStatus.Authenticated || result.UserId is null)
-                return Results.Unauthorized();
+                return OtpRejection(httpContext, result.FailureReason);
             var user = await users.FindByIdAsync(result.UserId);
             if (user is null || !user.IsActive) return Results.Unauthorized();
             // A new sign-in has not passed the admin second step yet, whatever the old cookie said.
@@ -55,7 +55,9 @@ public static class SanfiqoAuthEndpoints
             await httpContext.SignInAsync(IdentityConstants.ApplicationScheme, principal);
             httpContext.Response.Cookies.Delete("tc_otp_challenge", new CookieOptions { Path = "/api/v1/auth" });
             return Results.Ok(await ProfileAsync(httpContext, users, user, principal, cancellationToken));
-        }).RequireRateLimiting("auth");
+        }).RequireRateLimiting("auth")
+            .Produces<AuthProfileResponse>()
+            .Produces<OtpVerificationError>(StatusCodes.Status401Unauthorized);
 
         group.MapGet("/csrf", (IAntiforgery antiforgery, HttpContext httpContext) =>
         {
@@ -88,6 +90,19 @@ public static class SanfiqoAuthEndpoints
 
         MapMfa(group);
         return endpoints;
+    }
+
+    private static IResult OtpRejection(HttpContext context, OtpVerificationResult? reason)
+    {
+        var (code, message) = reason switch
+        {
+            OtpVerificationResult.Expired => ("otp_expired", "The code expired. Request a new one."),
+            OtpVerificationResult.AttemptsExhausted => ("otp_attempts_exhausted", "Too many incorrect attempts. Request a new code."),
+            _ => ("otp_invalid", "The code could not be verified.")
+        };
+        var error = new OtpVerificationError(code, message);
+        context.Features.Set(error);
+        return Results.Json(error, statusCode: StatusCodes.Status401Unauthorized);
     }
 
     // ---- the admin second step ----------------------------------------------------------------------------------------------------

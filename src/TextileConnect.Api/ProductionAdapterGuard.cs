@@ -44,7 +44,7 @@ public static class ProductionAdapterGuard
 
         var otp = provider.GetService<IOtpDelivery>();
         if (otp is null or UnconfiguredOtpDelivery or FakeOtpDelivery)
-            problems.Add("OTP: no SMS sender is registered, so nobody can sign in. Configure Otp:Msg91:AuthKey and Otp:Msg91:TemplateId (adapter not built yet, task F3.2).");
+            problems.Add("OTP: no SMS sender is registered, so nobody can sign in. Set Otp:Delivery:Provider to Msg91 and configure Otp:Msg91:AuthKey and Otp:Msg91:TemplateId.");
 
         // INotificationSender is not wired into any flow yet (task F3.3). It is only checked if somebody registers it.
         if (provider.GetService<INotificationSender>() is DevelopmentNotificationSender)
