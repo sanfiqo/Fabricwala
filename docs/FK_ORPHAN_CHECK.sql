@@ -53,6 +53,8 @@ SELECT relation, orphans FROM (
   UNION ALL
   SELECT 'Products.SellerBusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `Products` c LEFT JOIN `Businesses` p ON p.`Id` = c.`SellerBusinessId` WHERE p.`Id` IS NULL
   UNION ALL
+  SELECT 'ProjectNotes.BusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `ProjectNotes` c LEFT JOIN `Businesses` p ON p.`Id` = c.`BusinessId` WHERE p.`Id` IS NULL
+  UNION ALL
   SELECT 'Refunds.PaymentId -> Payments.Id' AS relation, COUNT(*) AS orphans FROM `Refunds` c LEFT JOIN `Payments` p ON p.`Id` = c.`PaymentId` WHERE p.`Id` IS NULL
   UNION ALL
   SELECT 'Refunds.SellerOrderId -> SellerOrders.Id' AS relation, COUNT(*) AS orphans FROM `Refunds` c LEFT JOIN `SellerOrders` p ON p.`Id` = c.`SellerOrderId` WHERE p.`Id` IS NULL
@@ -94,4 +96,8 @@ SELECT relation, orphans FROM (
   SELECT 'ShippingRates.FromCityId -> Cities.Id' AS relation, COUNT(*) AS orphans FROM `ShippingRates` c LEFT JOIN `Cities` p ON p.`Id` = c.`FromCityId` WHERE p.`Id` IS NULL
   UNION ALL
   SELECT 'ShippingRates.ToCityId -> Cities.Id' AS relation, COUNT(*) AS orphans FROM `ShippingRates` c LEFT JOIN `Cities` p ON p.`Id` = c.`ToCityId` WHERE p.`Id` IS NULL
+  UNION ALL
+  SELECT 'WorkOrderEvents.WorkOrderId -> WorkOrders.Id' AS relation, COUNT(*) AS orphans FROM `WorkOrderEvents` c LEFT JOIN `WorkOrders` p ON p.`Id` = c.`WorkOrderId` WHERE p.`Id` IS NULL
+  UNION ALL
+  SELECT 'WorkOrders.BusinessId -> Businesses.Id' AS relation, COUNT(*) AS orphans FROM `WorkOrders` c LEFT JOIN `Businesses` p ON p.`Id` = c.`BusinessId` WHERE p.`Id` IS NULL
 ) checks WHERE orphans > 0 ORDER BY relation;

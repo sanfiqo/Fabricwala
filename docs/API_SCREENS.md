@@ -117,6 +117,14 @@ contracts below supersede those snapshot entries; D1 will export the final OpenA
 - The buyer uses `POST /api/v1/sample-requests/{id}/decisions` for `Approved`, `RevisionRequested`, and `Cancelled`. Approvals and revisions follow dispatch. Revision requires a note and can reopen the supplier acceptance and dispatch flow.
 - For either action send the desired `status`, the current request `version` as `expectedVersion`, and the relevant optional details. If the version changed, refresh the request before acting again. Transitions write timeline events and in-app notifications. The API tracks the request and carries no sample pricing, payment, or courier integration.
 
+## Production work orders and private project notes
+
+- `GET /api/v1/work-orders` lists production jobs for the verified business. `GET /api/v1/work-orders/{id}` returns the job and its stage history. Access covers textile mills, manufacturers, tailors and garment factories, including legacy manufacturer accounts.
+- Owners can create jobs with `POST /api/v1/work-orders` and get eligible team members with `GET /api/v1/work-orders/assignees`. Use `PUT /api/v1/work-orders/{id}/assignment` with `userId` and `expectedVersion` to assign a member. Send null for `userId` to remove the assignment.
+- The owner or assigned team member can advance a job with `POST /api/v1/work-orders/{id}/stage-events` using `stage`, `expectedVersion` and an optional `note`. The standard sequence is Planned, InProduction, QualityCheck and Completed. Rework returns QualityCheck to InProduction with a required reason. Only the owner can cancel, with a required reason. Stale versions return HTTP 409.
+- `GET /api/v1/project-notes` lists private notes for the current user and business. Create one using `POST /api/v1/project-notes` with `kind` (Design, Measurement or Collection), `title` and `body`. Read through `GET /api/v1/project-notes/{id}`.
+- Edit through `PUT /api/v1/project-notes/{id}` with `{ "note": { "kind": "...", "title": "...", "body": "..." }, "expectedVersion": 0 }`. Delete through `DELETE /api/v1/project-notes/{id}?expectedVersion=0`, replacing 0 with the current version.
+
 ## Authentication (B1)
 
 OTP verification returns HTTP 401 with `otp_invalid`, `otp_expired`, or `otp_attempts_exhausted`. A mismatch between the challenge and the submitted mobile number is a generic rejection. OTP request rate limits return HTTP 429. The caller should honor `Retry-After` when present.

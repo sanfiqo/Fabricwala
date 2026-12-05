@@ -7,6 +7,7 @@ using TextileConnect.Domain.Payments;
 using TextileConnect.Domain.Community;
 using TextileConnect.Domain.Notifications;
 using TextileConnect.Domain.Sampling;
+using TextileConnect.Domain.Workspaces;
 
 namespace TextileConnect.Infrastructure.Persistence;
 
@@ -54,6 +55,9 @@ public sealed class MarketplaceDbContext(DbContextOptions<MarketplaceDbContext> 
     public DbSet<SavedCatalogueSearch> SavedCatalogueSearches => Set<SavedCatalogueSearch>();
     public DbSet<SampleRequest> SampleRequests => Set<SampleRequest>();
     public DbSet<SampleRequestEvent> SampleRequestEvents => Set<SampleRequestEvent>();
+    public DbSet<ProjectNote> ProjectNotes => Set<ProjectNote>();
+    public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
+    public DbSet<WorkOrderEvent> WorkOrderEvents => Set<WorkOrderEvent>();
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
@@ -166,6 +170,7 @@ public sealed class MarketplaceDbContext(DbContextOptions<MarketplaceDbContext> 
     {
         ConfigureRfq(builder);
         ConfigureSourcing(builder);
+        ConfigureWorkspaces(builder);
         ConfigureRelationships(builder);
         ConfigureHotQueryIndexes(builder);
         builder.Entity<Business>(entity =>
@@ -399,6 +404,34 @@ public sealed class MarketplaceDbContext(DbContextOptions<MarketplaceDbContext> 
         });
     }
 
+    private static void ConfigureWorkspaces(ModelBuilder builder)
+    {
+        builder.Entity<ProjectNote>(entity =>
+        {
+            entity.Property(x => x.AuthorUserId).HasMaxLength(255).IsRequired();
+            entity.Property(x => x.Title).HasMaxLength(120).IsRequired();
+            entity.Property(x => x.Body).HasColumnType("text").IsRequired();
+            entity.Property(x => x.Version).IsConcurrencyToken();
+            entity.HasIndex(x => new { x.BusinessId, x.AuthorUserId, x.UpdatedAtUtc });
+        });
+        builder.Entity<WorkOrder>(entity =>
+        {
+            entity.Property(x => x.Title).HasMaxLength(120).IsRequired();
+            entity.Property(x => x.Note).HasMaxLength(2000);
+            entity.Property(x => x.AssignedUserId).HasMaxLength(255);
+            entity.Property(x => x.Version).IsConcurrencyToken();
+            entity.HasIndex(x => new { x.BusinessId, x.UpdatedAtUtc });
+        });
+        builder.Entity<WorkOrderEvent>(entity =>
+        {
+            entity.Property(x => x.ActorUserId).HasMaxLength(255).IsRequired();
+            entity.Property(x => x.Note).HasMaxLength(2000);
+            entity.HasOne(x => x.WorkOrder).WithMany().HasForeignKey(x => x.WorkOrderId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasIndex(x => new { x.WorkOrderId, x.Id });
+        });
+    }
+
     private static void ConfigureRelationships(ModelBuilder builder)
     {
         void Link<TDependent, TPrincipal>(System.Linq.Expressions.Expression<Func<TDependent, object?>> foreignKey)
@@ -412,6 +445,8 @@ public sealed class MarketplaceDbContext(DbContextOptions<MarketplaceDbContext> 
         Link<BusinessDocument, Business>(x => x.BusinessId);
         Link<PayoutAccount, Business>(x => x.BusinessId);
         Link<City, State>(x => x.StateId);
+        Link<ProjectNote, Business>(x => x.BusinessId);
+        Link<WorkOrder, Business>(x => x.BusinessId);
         Link<SavedCatalogueSearch, Business>(x => x.BusinessId);
         Link<SampleRequest, Business>(x => x.BuyerBusinessId);
         Link<SampleRequest, Business>(x => x.SupplierBusinessId);

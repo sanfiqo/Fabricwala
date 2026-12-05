@@ -211,6 +211,16 @@ Errors are always `{ "code": "...", "message": "...", "fields": { ... } }`. Requ
 | GET | `/api/v1/products/{slug}` | public |  |  |  |
 | GET | `/api/v1/products/{slug}/media/{mediaId}` | public |  |  |  |
 
+## project-notes
+
+| Method | Path | Who may call | Limit | Body | Returns |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/project-notes` | Retailer or Manufacturer, approved business |  |  | NoteViewPagedResponse |
+| POST | `/api/v1/project-notes` | Retailer or Manufacturer, approved business |  | NoteInput | NoteView |
+| DELETE | `/api/v1/project-notes/{id}` | Retailer or Manufacturer, approved business |  |  |  |
+| GET | `/api/v1/project-notes/{id}` | Retailer or Manufacturer, approved business |  |  | NoteView |
+| PUT | `/api/v1/project-notes/{id}` | Retailer or Manufacturer, approved business |  | NoteEdit | NoteView |
+
 ## rfqs
 
 | Method | Path | Who may call | Limit | Body | Returns |
@@ -315,3 +325,14 @@ Errors are always `{ "code": "...", "message": "...", "fields": { ... } }`. Requ
 | GET | `/api/v1/suppliers` | public | search |  | ProfilePagedResponse |
 | GET | `/api/v1/suppliers/facets` | public | search |  | KindFacet[] |
 | GET | `/api/v1/suppliers/{id}` | public | search |  | Profile |
+
+## work-orders
+
+| Method | Path | Who may call | Limit | Body | Returns |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/work-orders` | Retailer or Manufacturer, approved business |  |  | WorkOrderViewPagedResponse |
+| POST | `/api/v1/work-orders` | Retailer or Manufacturer, approved business |  | CreateWorkOrder | WorkOrderDetail |
+| GET | `/api/v1/work-orders/assignees` | Retailer or Manufacturer, approved business |  |  | WorkOrderAssignee[] |
+| GET | `/api/v1/work-orders/{id}` | Retailer or Manufacturer, approved business |  |  | WorkOrderDetail |
+| PUT | `/api/v1/work-orders/{id}/assignment` | Retailer or Manufacturer, approved business |  | AssignWorkOrder | WorkOrderDetail |
+| POST | `/api/v1/work-orders/{id}/stage-events` | Retailer or Manufacturer, approved business |  | StageInput | WorkOrderDetail |
