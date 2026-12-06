@@ -95,8 +95,12 @@ jobs:
           cache-dependency-path: client/package-lock.json
       - name: Create the isolated test database
         run: |
-          echo "UserContacts__LookupHmacKey=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
-          echo "Otp__StorageHmacKey=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          lookup_key=$(openssl rand -base64 32)
+          otp_key=$(openssl rand -base64 32)
+          echo "::add-mask::$lookup_key"
+          echo "::add-mask::$otp_key"
+          echo "UserContacts__LookupHmacKey=$lookup_key" >> "$GITHUB_ENV"
+          echo "Otp__StorageHmacKey=$otp_key" >> "$GITHUB_ENV"
           dotnet build src/TextileConnect.Api
           dotnet tool install dotnet-ef --tool-path "$RUNNER_TEMP/ef" --version '10.0.*'
           "$RUNNER_TEMP/ef/dotnet-ef" database update --project src/TextileConnect.Infrastructure --startup-project src/TextileConnect.Api --context MarketplaceDbContext --no-build

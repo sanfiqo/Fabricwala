@@ -2,6 +2,7 @@ import { QueryClient } from '@tanstack/react-query'
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister'
 import { ApiError } from '@/api/client'
 import { STALE } from '@/api/keys'
+import type { Me } from '@/api/types'
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -33,11 +34,14 @@ const SAVED = new Set(['me', 'categories', 'products', 'product', 'cart', 'order
 export const persistOptions = {
   persister,
   maxAge: DAY,
-  buster: 'v1',
+  buster: 'v2',
   dehydrateOptions: {
-    // A saved "not logged in" (me = null) must never come back: it would log someone out right after they log in.
-    shouldDehydrateQuery: (q: { state: { status: string; data: unknown }; queryKey: readonly unknown[] }) =>
-      q.state.status === 'success' && SAVED.has(String(q.queryKey[0])) && !(q.queryKey[0] === 'me' && q.state.data == null),
+    shouldDehydrateQuery: (q: { state: { status: string; data: unknown }; queryKey: readonly unknown[] }) => {
+      const area = String(q.queryKey[0])
+      if (q.state.status !== 'success' || !SAVED.has(area)) return false
+      // Read sign-in and approval progress from the server after a full navigation.
+      return area !== 'me' || (q.state.data as Me | null)?.business?.verificationStatus === 'Approved'
+    },
   },
 }
 
