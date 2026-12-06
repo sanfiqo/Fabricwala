@@ -317,6 +317,12 @@ export const en = {
     version: 'App',
   },
   sh: {
+    catalogueSetup: 'Set up your catalogue',
+    finishDraft: 'Add a photo and complete your draft so buyers can find your fabric.',
+    checkListings: 'Check the status of your existing listings before publishing.',
+    firstListing: 'Add your first fabric so buyers can find it in search.',
+    openDraft: 'Open draft',
+    addFirstListing: 'Add first fabric',
     waiting: '{n} new orders are waiting',
     waitingOne: '1 new order is waiting',
     none: 'No new orders right now',

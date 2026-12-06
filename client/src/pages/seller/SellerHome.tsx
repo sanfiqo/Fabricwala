@@ -2,12 +2,12 @@ import { useFeature } from '@/lib/useFeature'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Bell, Package } from 'lucide-react'
-import { sellerHomeApi } from '@/api/endpoints'
+import { sellerHomeApi, sellerProductApi } from '@/api/endpoints'
 import { qk } from '@/api/keys'
 import { useMe } from '@/auth'
 import { roundIcon } from '@/components/HeaderButtons'
 import { PullToRefresh } from '@/components/PullToRefresh'
-import { ErrorState, Skeleton } from '@/components/ui/misc'
+import { ErrorState, LinkButton, Skeleton } from '@/components/ui/misc'
 import { useUnreadCount } from '@/hooks'
 import { useCountdown } from '@/lib/useCountdown'
 import { fmt, S } from '@/i18n'
@@ -37,6 +37,8 @@ export default function SellerHome() {
   const rfqEnabled = useFeature('Rfq')
   const unread = useUnreadCount()
   const q = useQuery({ queryKey: qk.sellerDashboard, queryFn: sellerHomeApi.dashboard })
+  const catalogue = useQuery({ queryKey: qk.sellerCatalogueSetup, queryFn: sellerProductApi.catalogueSetup })
+  const setup = catalogue.data
   const d = q.data
   const left = useCountdown(d?.newOrders.acceptBy)
   const name = me?.business?.displayName ?? me?.fullName ?? ''
@@ -44,7 +46,7 @@ export default function SellerHome() {
 
   return (
     <div className="pb-4">
-      <PullToRefresh onRefresh={() => q.refetch()} />
+      <PullToRefresh onRefresh={() => Promise.all([q.refetch(), catalogue.refetch()])} />
       <header className="flex items-center justify-between px-5 pt-[22px]">
         <Link to="/seller/account" viewTransition aria-label={S.sh.menu} className="press flex items-center gap-2.5">
           <span className="flex size-[46px] shrink-0 items-center justify-center rounded-full bg-ink text-[15px] font-medium text-background" aria-hidden>
@@ -66,6 +68,18 @@ export default function SellerHome() {
       {rfqEnabled && <div className="mx-5 mt-4">
         <Link to="/seller/rfq" viewTransition className="fw-sourcing-link">{S.sourcing.rfqLink}</Link>
       </div>}
+
+      {setup && !setup.live && (
+        <section aria-label={S.sh.catalogueSetup} className="mx-5 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-4">
+          <div className="min-w-0">
+            <h2 className="text-[15px] font-semibold">{S.sh.catalogueSetup}</h2>
+            <p className="mt-1 text-sm text-mute">{setup.draftId ? S.sh.finishDraft : setup.hasListings ? S.sh.checkListings : S.sh.firstListing}</p>
+          </div>
+          <LinkButton to={setup.draftId ? `/seller/products/${setup.draftId}` : setup.hasListings ? '/seller/products' : '/seller/products/new'}>
+            {setup.draftId ? S.sh.openDraft : setup.hasListings ? S.nav.products : S.sh.addFirstListing}
+          </LinkButton>
+        </section>
+      )}
 
       {q.isLoading ? (
         <div role="status" aria-label={S.app.loading} className="space-y-4 px-5 pt-6">

@@ -15,6 +15,7 @@ export const qk = {
   sellerOrders: ['seller-orders'] as const,
   sellerOrder: (id: number) => ['seller-orders', id] as const,
   sellerProducts: ['seller-products'] as const,
+  sellerCatalogueSetup: ['seller-products', 'catalogue-setup'] as const,
   sellerProduct: (id: number) => ['seller-products', id] as const,
   sellerDashboard: ['seller-dashboard'] as const,
   payouts: ['payouts'] as const,

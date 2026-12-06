@@ -24,6 +24,20 @@ const realBody = (i: ProductInput) => ({
 
 export const sellerProductApi = {
   list: () => get<ProductSummary[] | { items: RealSummary[] }>('seller/products').then((v) => (Array.isArray(v) ? v : unwrap(v).map(toSummary))),
+  catalogueSetup: async () => {
+    const page = await get<ProductSummary[] | { items: RealSummary[]; total: number }>('seller/products')
+    const items = Array.isArray(page) ? page : page.items.map(toSummary)
+    const hasMore = !Array.isArray(page) && page.total > items.length
+    const firstWithStatus = async (status: 'active' | 'draft') => {
+      const result = await get<{ items: RealSummary[] }>('seller/products', { filter: status, pageSize: 1 })
+      return result.items[0]
+    }
+
+    const live = items.some((item) => item.status === 'Active') || (hasMore && !!await firstWithStatus('active'))
+    if (live) return { live }
+    const draft = items.find((item) => item.status === 'Draft') ?? (hasMore ? await firstWithStatus('draft') : undefined)
+    return { live, draftId: draft?.id, hasListings: items.length > 0 }
+  },
   get: (id: number) => get<RealDetail>(`seller/products/${id}`).then(toDetail),
   create: async (input: ProductInput) => {
     if (isReal('seller/products')) return toDetail(await post<RealDetail>('seller/products', realBody(input)))
