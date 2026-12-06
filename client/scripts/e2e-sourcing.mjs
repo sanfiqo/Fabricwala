@@ -50,6 +50,10 @@ try {
     const phone = '99991' + String(Date.now() + index).slice(-5)
     const business = 'Pilot Buyer ' + phone.slice(-5)
     const requirement = 'Pilot cotton fabric ' + phone.slice(-5)
+    // Each viewport uses a different seeded supplier so normal SMS cooldowns stay enabled.
+    const supplier = index === 0
+      ? { phone: '9999900002', query: 'Kapoor', name: 'Kapoor Knits' }
+      : { phone: '9999900011', query: 'Shree Kurti', name: 'Shree Kurti House' }
 
     await login(buyer, url, phone, '**/register')
     await buyer.locator('input[autocomplete=organization]').fill(business)
@@ -75,10 +79,10 @@ try {
     await buyer.locator('a[href^="/shop/p/"]').first().waitFor()
     await buyer.goto(url + '/shop')
     await buyer.getByRole('link', { name: 'Find suppliers' }).click()
-    await buyer.getByRole('searchbox').fill('Kapoor')
+    await buyer.getByRole('searchbox').fill(supplier.query)
     await buyer.getByRole('button', { name: 'Search suppliers' }).click()
-    await buyer.getByRole('link', { name: /Kapoor Knits/ }).click()
-    await buyer.getByRole('heading', { name: 'Kapoor Knits' }).waitFor()
+    await buyer.getByRole('link', { name: new RegExp(supplier.name) }).click()
+    await buyer.getByRole('heading', { name: supplier.name }).waitFor()
     await buyer.getByRole('link', { name: 'New request' }).click()
     await buyer.getByLabel('What do you need?').fill(requirement)
     await buyer.getByLabel('Quantity', { exact: true }).fill('100')
@@ -86,7 +90,7 @@ try {
     await buyer.getByRole('button', { name: 'Send request' }).click()
     await buyer.getByRole('heading', { name: requirement }).waitFor()
 
-    await login(seller, url, '9999900002', '**/seller')
+    await login(seller, url, supplier.phone, '**/seller')
     await seller.getByRole('link', { name: 'Quote requests' }).click()
     await seller.getByRole('link', { name: new RegExp(requirement) }).click()
     await seller.getByLabel('Your price per unit').fill('100')
