@@ -1519,6 +1519,15 @@
             "nullable": true,
             "type": "string"
           },
+          "draftDeliveryPincode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "draftExpiresInDays": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
           "neededBy": {
             "format": "date-time",
             "nullable": true,
