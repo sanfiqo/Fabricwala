@@ -1,3 +1,4 @@
+import { useFeature } from '@/lib/useFeature'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Bell, Package } from 'lucide-react'
@@ -33,6 +34,7 @@ function Stat({ label, value, sub, good }: { label: string; value: string; sub: 
 /** Seller home: what needs doing today, money, a 6 month chart and low stock. All numbers come from the server. */
 export default function SellerHome() {
   const { data: me } = useMe()
+  const rfqEnabled = useFeature('Rfq')
   const unread = useUnreadCount()
   const q = useQuery({ queryKey: qk.sellerDashboard, queryFn: sellerHomeApi.dashboard })
   const d = q.data
@@ -60,6 +62,10 @@ export default function SellerHome() {
           {unread > 0 && <span className="absolute right-[11px] top-2.5 size-2 rounded-full border-2 border-surface bg-dot" aria-hidden />}
         </Link>
       </header>
+
+      {rfqEnabled && <div className="mx-5 mt-4">
+        <Link to="/seller/rfq" viewTransition className="fw-sourcing-link">{S.sourcing.rfqLink}</Link>
+      </div>}
 
       {q.isLoading ? (
         <div role="status" aria-label={S.app.loading} className="space-y-4 px-5 pt-6">

@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { preloadShopRoutes } from '@/preload'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { useMe, homeFor, useUnauthorizedListener, Gate } from '@/auth'
 import { AppShell } from '@/components/AppShell'
-import { PageLoading, LinkButton, EmptyState } from '@/components/ui/misc'
+import { PageLoading, LinkButton, EmptyState, ErrorState } from '@/components/ui/misc'
 import { S } from '@/i18n'
+import { useFeatures } from '@/lib/useFeature'
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
 const RegisterPage = lazy(() => import('@/pages/RegisterPage'))
 const PendingPage = lazy(() => import('@/pages/PendingPage'))
@@ -30,6 +31,23 @@ const AdminSettingsPage = lazy(() => import('@/pages/admin/AdminSettingsPage'))
 const AdminShippingPage = lazy(() => import('@/pages/admin/AdminShippingPage'))
 const SellerOrdersPage = lazy(() => import('@/pages/seller/SellerOrdersPage').then((m) => ({ default: m.SellerOrdersPage })))
 const SellerOrderDetailPage = lazy(() => import('@/pages/seller/SellerOrdersPage').then((m) => ({ default: m.SellerOrderDetailPage })))
+
+const SuppliersPage = lazy(() => import('@/pages/shop/SuppliersPage'))
+const SupplierDetailPage = lazy(() => import('@/pages/shop/SuppliersPage').then((m) => ({ default: m.SupplierDetailPage })))
+const RfqListPage = lazy(() => import('@/pages/shop/RfqListPage'))
+const RfqNewPage = lazy(() => import('@/pages/shop/RfqNewPage'))
+const RfqDetailPage = lazy(() => import('@/pages/shop/RfqDetailPage'))
+const SellerRfqPage = lazy(() => import('@/pages/seller/SellerRfqPage'))
+const SellerRfqDetailPage = lazy(() => import('@/pages/seller/SellerRfqDetailPage'))
+
+function EnabledRfq({ home }: { home: string }) {
+  const flags = useFeatures()
+  if (flags.isLoading) return <PageLoading />
+  if (flags.error) return <ErrorState error={flags.error} onRetry={() => void flags.refetch()} />
+  if (flags.data?.Rfq !== true)
+    return <EmptyState title={S.sourcing.rfqOff} action={<LinkButton to={home}>{S.app.goHome}</LinkButton>} />
+  return <div className="fw-sourcing"><Outlet /></div>
+}
 
 function RootRedirect() {
   const { data: me, isLoading } = useMe()
@@ -58,6 +76,8 @@ export default function App() {
         <Route element={<AppShell />}>
           <Route path="/shop" element={<ShopHome />} />
           <Route path="/shop/products" element={<ProductListPage />} />
+          <Route path="/shop/suppliers" element={<SuppliersPage />} />
+          <Route path="/shop/suppliers/:id" element={<SupplierDetailPage />} />
           <Route path="/shop/p/:slug" element={<ProductPage />} />
           <Route path="/shop/account" element={<AccountPage />} />
           <Route path="/shop/notifications" element={<NotificationsPage />} />
@@ -66,6 +86,11 @@ export default function App() {
 
       <Route element={<Gate area="Retailer" />}>
         <Route element={<AppShell />}>
+          <Route element={<EnabledRfq home="/shop" />}>
+            <Route path="/shop/rfq" element={<RfqListPage />} />
+            <Route path="/shop/rfq/new" element={<RfqNewPage />} />
+            <Route path="/shop/rfq/:id" element={<RfqDetailPage />} />
+          </Route>
           <Route path="/shop/cart" element={<CartPage />} />
           <Route path="/shop/checkout" element={<CheckoutPage />} />
           <Route path="/shop/orders" element={<OrdersPage />} />
@@ -77,6 +102,10 @@ export default function App() {
       <Route element={<Gate area="Manufacturer" />}>
         <Route element={<AppShell />}>
           <Route path="/seller" element={<SellerHome />} />
+          <Route element={<EnabledRfq home="/seller" />}>
+            <Route path="/seller/rfq" element={<SellerRfqPage />} />
+            <Route path="/seller/rfq/:id" element={<SellerRfqDetailPage />} />
+          </Route>
           <Route path="/seller/account" element={<AccountPage />} />
           <Route path="/seller/notifications" element={<NotificationsPage />} />
           <Route path="/seller/payouts" element={<PayoutsPage />} />

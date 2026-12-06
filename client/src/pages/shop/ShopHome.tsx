@@ -1,3 +1,4 @@
+import { useFeature } from '@/lib/useFeature'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -101,6 +102,7 @@ export default function ShopHome() {
   const nav = useNavigate()
   const qc = useQueryClient()
   const { data: me } = useMe()
+  const rfqEnabled = useFeature('Rfq')
   const cats = useCategories()
   const { addr } = useDeliveryAddress()
   const unread = useUnreadCount()
@@ -146,6 +148,12 @@ export default function ShopHome() {
         <Link to="/shop/products" viewTransition aria-label={S.home.filters} className="press flex size-[52px] shrink-0 items-center justify-center rounded-full bg-ink text-background">
           <SlidersHorizontal className="size-5" aria-hidden />
         </Link>
+      </div>
+
+      <div className="mx-5 mt-3 flex flex-wrap gap-2">
+        <Link to="/shop/suppliers" viewTransition className="fw-sourcing-link">{S.sourcing.title}</Link>
+        {rfqEnabled && me?.business?.verificationStatus === 'Approved' &&
+          <Link to="/shop/rfq" viewTransition className="fw-sourcing-link">{S.sourcing.rfqLink}</Link>}
       </div>
 
       {addr && (

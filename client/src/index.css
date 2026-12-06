@@ -28,6 +28,9 @@
 }
 
 @theme {
+  --color-brand: #27386b;
+  --color-brand-soft: #eef1f8;
+
   /* ---- Design tokens (client/design-ref/tokens.json). Never hard-code colours in components. ---- */
   --color-background: #faf9f6;
   --color-surface: #ffffff;
@@ -310,3 +313,30 @@ html[data-perf="lite"] [data-slot="dialog-overlay"] {
 html[data-perf="lite"] .fill-x {
   animation: none;
 }
+
+/* Flat matte sourcing components share the denim accent across mobile and desktop. */
+.fw-sourcing {
+  min-height: 100%;
+  background: #fafafa;
+}
+.fw-sourcing-panel {
+  border: 1px solid #e4e4e7;
+  border-radius: 12px;
+  background: #fff;
+}
+.fw-sourcing-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: 14px;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-brand);
+  font-size: .875rem;
+  font-weight: 650;
+}
+.fw-sourcing-link:hover { background: var(--color-brand-soft); }
+.fw-sourcing-primary { border-radius: 8px; background: var(--color-brand); color: #fff; }
+.fw-sourcing-primary:hover { background: #1d2b55; }
+.fw-sourcing :focus-visible, .fw-sourcing-link:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
