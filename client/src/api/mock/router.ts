@@ -403,7 +403,7 @@ on('DELETE', 'seller/products/:id', ({ db, params }) => {
 on('PUT', 'seller/products/:id/slabs', ({ db, params, body }) => {
   const p = ownProduct(db, Number(params[0]))
   const slabs = (body as { slabs: PriceSlab[] }).slabs
-  validateSlabs(p.moq, slabs)
+  if (slabs.length || p.status === 'Active' || p.status === 'PendingReview') validateSlabs(p.moq, slabs)
   p.slabs = [...slabs].sort((a, b) => a.minQty - b.minQty).map((s) => ({ ...s, id: s.id ?? nextId() }))
   return clone(p.slabs)
 })

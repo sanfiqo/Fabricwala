@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ImagePlus, Plus, Trash2 } from 'lucide-react'
 import { sellerProductApi } from '@/api/endpoints'
+import { qk } from '@/api/keys'
 import type { ProductDetail, ProductInput, ProductStatus, Unit } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Field, Input, Select, Textarea } from '@/components/ui/field'
@@ -36,38 +37,47 @@ interface FormState {
   weightPerUnitGrams: string
   dispatchDays: string
   returnPolicy: string
-  status: ProductStatus
 }
 
 const blank: FormState = {
   title: '', categoryId: '', description: '', material: 'Wool', fabricSpec: '', season: 'Winter', hsnCode: '', gstRate: '5', moq: '50',
-  unit: 'Piece', weightPerUnitGrams: '', dispatchDays: '4', returnPolicy: '', status: 'Draft',
+  unit: 'Piece', weightPerUnitGrams: '', dispatchDays: '4', returnPolicy: '',
 }
 
 function fromProduct(p: ProductDetail): FormState {
   return {
-    title: p.title, categoryId: String(p.categoryId), description: p.description, material: p.material, fabricSpec: p.fabricSpec, season: p.season,
-    hsnCode: p.hsnCode, gstRate: String(p.gstRate), moq: String(p.moq), unit: p.unit, weightPerUnitGrams: String(p.weightPerUnitGrams),
-    dispatchDays: String(p.dispatchDays), returnPolicy: p.returnPolicy, status: p.status,
+    title: p.title, categoryId: String(p.categoryId), description: p.description ?? '', material: p.material ?? '', fabricSpec: p.fabricSpec ?? '', season: p.season ?? '',
+    hsnCode: p.hsnCode ?? '', gstRate: String(p.gstRate), moq: String(p.moq), unit: p.unit, weightPerUnitGrams: String(p.weightPerUnitGrams),
+    dispatchDays: String(p.dispatchDays), returnPolicy: p.returnPolicy ?? '',
   }
 }
 
 const digits = (v: string) => v.replace(/\D/g, '')
+
+const emptyVariant: VariantRow = { sku: '', size: '', colour: '', stockQty: '100', isActive: true }
+
+function editableVariants(variants: ProductDetail['variants'] = []): VariantRow[] {
+  if (!variants.length) return [emptyVariant]
+  return variants.map((variant) => ({
+    ...variant, size: variant.size ?? '', colour: variant.colour ?? '', stockQty: String(variant.stockQty),
+  }))
+}
 
 function Editor({ product }: { product?: ProductDetail }) {
   const nav = useNavigate()
   const qc = useQueryClient()
   const toast = useToast()
   const cats = useCategories()
+  const [status, setStatus] = useState<ProductStatus>(product?.status ?? 'Draft')
   const [f, setF] = useState<FormState>(product ? fromProduct(product) : blank)
-  const [variants, setVariants] = useState<VariantRow[]>(
-    product ? product.variants.map((v) => ({ ...v, stockQty: String(v.stockQty) })) : [{ sku: '', size: '', colour: '', stockQty: '100', isActive: true }],
-  )
+  const [variants, setVariants] = useState(() => editableVariants(product?.variants))
   const [media, setMedia] = useState(product?.media ?? [])
   const moq = Number(f.moq) || 0
-  const [slabs, setSlabs] = useState<SlabRow[]>(product ? rowsFromSlabs(product.slabs) : [{ minQty: f.moq, maxQty: '', price: '' }])
+  const [slabs, setSlabs] = useState<SlabRow[]>(product?.slabs.length ? rowsFromSlabs(product.slabs) : [{ minQty: f.moq, maxQty: '', price: '' }])
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [showSlabErrors, setShowSlabErrors] = useState(false)
+  const enteredSlabs = slabs.filter((row) => row.price.trim() || row.maxQty.trim())
+  const enteredVariants = variants.filter((row) => row.id || row.sku.trim() || row.size.trim() || row.colour.trim() || row.stockQty !== emptyVariant.stockQty || !row.isActive)
   const slabCheck = checkSlabs(moq, slabs)
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => {
@@ -76,28 +86,32 @@ function Editor({ product }: { product?: ProductDetail }) {
   }
 
   const save = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (target: ProductStatus) => {
+      const draft = target === 'Draft' || target === 'Inactive'
       const input: ProductInput = {
         title: f.title.trim(), categoryId: Number(f.categoryId), description: f.description.trim(), material: f.material, fabricSpec: f.fabricSpec.trim(),
         season: f.season, hsnCode: f.hsnCode.trim(), gstRate: Number(f.gstRate), moq, unit: f.unit, weightPerUnitGrams: Number(f.weightPerUnitGrams) || 0,
-        dispatchDays: Number(f.dispatchDays) || 0, returnPolicy: f.returnPolicy.trim(), status: f.status,
-        variants: variants.map((v, i) => ({
+        dispatchDays: Number(f.dispatchDays) || 0, returnPolicy: f.returnPolicy.trim(), status: target,
+        variants: (draft ? enteredVariants : variants).map((v, i) => ({
           id: v.id, size: v.size.trim(), colour: v.colour.trim(), stockQty: Number(v.stockQty) || 0, isActive: v.isActive,
           sku: v.sku.trim() || `${(v.colour || 'X').slice(0, 3)}-${(v.size || 'X').slice(0, 4)}-${Date.now().toString(36)}${i}`.toUpperCase().replace(/\s+/g, ''),
         })),
       }
-      const withSlabs = { ...input, slabs: slabsFromRows(slabCheck.sorted) }
+      const withSlabs = { ...input, slabs: slabsFromRows(draft && !enteredSlabs.length ? [] : slabCheck.sorted) }
       const saved = product ? await sellerProductApi.update(product.id, withSlabs) : await sellerProductApi.create(withSlabs)
       return saved
     },
     onSuccess: async (saved) => {
+      setStatus(saved.status)
+      qc.setQueryData(['seller-product', String(saved.id)], saved)
       await Promise.all([
         qc.invalidateQueries({ queryKey: ['seller-products'] }),
-        qc.invalidateQueries({ queryKey: ['seller-product', String(saved.id)] }),
+        qc.invalidateQueries({ queryKey: qk.products() }),
+        qc.invalidateQueries({ queryKey: qk.product(saved.slug) }),
       ])
-      toast.success(S.seller.saved)
+      toast.success(saved.status === 'Active' && status !== 'Active' ? S.seller.published : S.seller.saved)
       // Keep the server's ids so the next save updates these rows instead of adding new ones.
-      setVariants(saved.variants.map((v) => ({ ...v, stockQty: String(v.stockQty) })))
+      setVariants(editableVariants(saved.variants))
       if (!product) nav(`/seller/products/${saved.id}`, { replace: true })
     },
     onError: (e) => toast.error(e.message),
@@ -109,19 +123,22 @@ function Editor({ product }: { product?: ProductDetail }) {
     onError: (e) => toast.error(e.message),
   })
 
-  const onSave = () => {
+  const onSave = (target: ProductStatus) => {
+    const draft = target === 'Draft' || target === 'Inactive'
+    const rows = draft ? enteredVariants : variants
+    const priceErrors = draft && !enteredSlabs.length ? [] : slabCheck.errors
     const e: Record<string, string> = {}
     if (!f.title.trim()) e.title = S.seller.needTitle
     if (!f.categoryId) e.categoryId = S.seller.needCategory
     if (!(moq >= 1)) e.moq = S.reg.required
-    if (variants.length === 0 || variants.some((v) => !v.size.trim() || !v.colour.trim())) e.variants = S.seller.variantNone
+    if ((!draft && !rows.some((v) => v.isActive)) || rows.some((v) => !v.size.trim() || !v.colour.trim())) e.variants = S.seller.variantNone
     setErrors(e)
-    setShowSlabErrors(true)
-    if (Object.keys(e).length || slabCheck.errors.length) {
-      toast.error([...Object.values(e), ...slabCheck.errors][0])
+    setShowSlabErrors(priceErrors.length > 0)
+    if (Object.keys(e).length || priceErrors.length) {
+      toast.error([...Object.values(e), ...priceErrors][0])
       return
     }
-    save.mutate()
+    save.mutate(target)
   }
 
   const patchSlab = (i: number, k: keyof SlabRow, v: string) => {
@@ -232,7 +249,7 @@ function Editor({ product }: { product?: ProductDetail }) {
             )
           })}
         </div>
-        <Button variant="outline" onClick={() => setVariants((x) => [...x, { sku: '', size: '', colour: '', stockQty: '100', isActive: true }])}><Plus className="size-4" />{S.seller.addVariant}</Button>
+        <Button variant="outline" onClick={() => setVariants((x) => [...x, emptyVariant])}><Plus className="size-4" />{S.seller.addVariant}</Button>
 
         <hr className="stitch" />
         <SectionTitle>{S.seller.photos}</SectionTitle>
@@ -244,7 +261,7 @@ function Editor({ product }: { product?: ProductDetail }) {
             <label className={cn('flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-leaf-600/50 text-sm font-bold text-leaf-700 focus-within:outline-2 focus-within:outline-leaf-600', addPhoto.isPending && 'opacity-50')}>
               <ImagePlus className="size-6" />
               {S.seller.addPhoto}
-              <input type="file" accept="image/*" className="sr-only" disabled={addPhoto.isPending} onChange={(e) => { const file = e.target.files?.[0]; if (file) addPhoto.mutate(file); e.target.value = '' }} />
+              <input type="file" accept="image/*" className="sr-only" disabled={addPhoto.isPending || save.isPending} onChange={(e) => { const file = e.target.files?.[0]; if (file) addPhoto.mutate(file); e.target.value = '' }} />
             </label>
           </div>
         ) : (
@@ -252,17 +269,20 @@ function Editor({ product }: { product?: ProductDetail }) {
         )}
 
         <hr className="stitch" />
-        <Field label={S.seller.status}>
-          {(id) => (
-            <Select id={id} value={f.status} onChange={(e) => set('status', e.target.value as ProductStatus)}>
-              <option value="Draft">{S.seller.statusDraft}</option>
-              <option value="Active">{S.seller.statusActive}</option>
-              <option value="Inactive">{S.seller.statusInactive}</option>
-              {f.status === 'PendingReview' && <option value="PendingReview">{S.seller.statusPendingReview}</option>}
-            </Select>
+        <p className="text-sm text-mute">
+          {S.seller.status} · {{ Draft: S.seller.statusDraft, Active: S.seller.statusActive, Inactive: S.seller.statusInactive, PendingReview: S.seller.statusPendingReview }[status]}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button variant={product && (status === 'Draft' || status === 'Inactive') ? 'outline' : 'accent'}
+            disabled={save.isPending || addPhoto.isPending} onClick={() => onSave(status)}>
+            {status === 'Draft' ? S.seller.saveDraft : S.app.save}
+          </Button>
+          {product && (status === 'Draft' || status === 'Inactive') && (
+            <Button variant="accent" disabled={save.isPending || addPhoto.isPending} onClick={() => onSave('Active')}>
+              {S.seller.publish}
+            </Button>
           )}
-        </Field>
-        <Button block variant="accent" loading={save.isPending} onClick={onSave}>{S.app.save}</Button>
+        </div>
       </div>
     </div>
   )

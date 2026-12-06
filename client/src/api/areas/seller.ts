@@ -28,8 +28,7 @@ export const sellerProductApi = {
   create: async (input: ProductInput) => {
     if (isReal('seller/products')) return toDetail(await post<RealDetail>('seller/products', realBody(input)))
     const saved = await post<ProductDetail>('seller/products', input)
-    if (input.slabs) await put<PriceSlab[]>(`seller/products/${saved.id}/slabs`, { slabs: input.slabs })
-    return saved
+    return input.slabs ? { ...saved, slabs: await put<PriceSlab[]>(`seller/products/${saved.id}/slabs`, { slabs: input.slabs }) } : saved
   },
   update: async (id: number, input: ProductInput) => {
     if (isReal('seller/products')) return toDetail(await put<RealDetail>(`seller/products/${id}`, realBody(input)))
@@ -43,7 +42,6 @@ export const sellerProductApi = {
     isReal('seller/products')
       ? put<unknown>(`seller/products/${id}/active`, { active: status === 'Active' }).then(() => ({ id, status }) as unknown as ProductSummary)
       : put<ProductSummary>(`seller/products/${id}/status`, { status }),
-  /** TODO(BE): there is no photo upload route for one product (only bulk/images). */
   addMedia: (id: number, file: File) => {
     const form = new FormData()
     form.append('file', file)
