@@ -63,3 +63,57 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  sourcing-browser:
+    if: github.ref == 'refs/heads/frontend/fabricwala-v1-sourcing' || github.head_ref == 'frontend/fabricwala-v1-sourcing'
+    runs-on: ubuntu-latest
+    env:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__TextileConnect: "Server=127.0.0.1;Port=3306;Database=fabricwala_sourcing_test;Uid=root;Pwd=ci-only;SslMode=Disabled"
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only
+          MYSQL_DATABASE: fabricwala_sourcing_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci-only"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - name: Create the isolated test database
+        run: |
+          echo "UserContacts__LookupHmacKey=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          echo "Otp__StorageHmacKey=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          dotnet build src/TextileConnect.Api
+          dotnet tool install dotnet-ef --tool-path "$RUNNER_TEMP/ef" --version '10.0.*'
+          "$RUNNER_TEMP/ef/dotnet-ef" database update --project src/TextileConnect.Infrastructure --startup-project src/TextileConnect.Api --context MarketplaceDbContext --no-build
+          "$RUNNER_TEMP/ef/dotnet-ef" database update --project src/Sanfiqo.Identity --startup-project src/TextileConnect.Api --context ApplicationIdentityDbContext --no-build
+      - name: Build browser test app
+        working-directory: client
+        run: |
+          npm ci
+          npm run build
+          npx playwright-core install --with-deps chromium --only-shell
+      - name: Run desktop and mobile sourcing
+        env:
+          E2E_URL: http://127.0.0.1:5180
+          VITE_API_PROXY_TARGET: http://127.0.0.1:5075
+        run: |
+          dotnet run --project src/TextileConnect.Api --no-build --no-launch-profile --urls http://127.0.0.1:5075 > "$RUNNER_TEMP/sourcing-api.log" 2>&1 &
+          npm --prefix client run preview -- --host 127.0.0.1 --port 5180 --strictPort > "$RUNNER_TEMP/sourcing-frontend.log" 2>&1 &
+          trap 'tail -n 75 "$RUNNER_TEMP/sourcing-api.log"; cat "$RUNNER_TEMP/sourcing-frontend.log"' ERR
+          curl --retry 35 --retry-delay 2 --retry-connrefused --fail --silent --show-error "$E2E_URL/api/v1/health/ready"
+          node client/scripts/e2e-sourcing.mjs
