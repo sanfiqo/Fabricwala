@@ -8,6 +8,7 @@ import { qk } from '@/api/keys'
 import type { Quotation, RfqDetail } from '@/api/types'
 import { RfqStatusBadge, unitLabel } from '@/components/RfqParts'
 import { Button } from '@/components/ui/button'
+import { RfqForm } from './RfqNewPage'
 import { Badge, EmptyState, ErrorState, LinkButton, PageHeader, Skeleton, type Tone } from '@/components/ui/misc'
 import { useToast } from '@/components/ui/toast'
 import { fmt, S } from '@/i18n'
@@ -62,7 +63,7 @@ export default function RfqDetailPage() {
 
   const done = (d: RfqDetail, msg: string) => {
     qc.setQueryData(qk.rfq(rid), d)
-    void qc.invalidateQueries({ queryKey: qk.rfqs() })
+    void qc.invalidateQueries({ queryKey: qk.rfqs })
     toast.success(msg)
     setSure(null)
   }
@@ -83,6 +84,8 @@ export default function RfqDetailPage() {
   }
 
   const d = q.data
+  if (!q.error && d?.summary.status === 'Draft') return <RfqForm key={rid} draft={d} />
+
   const s = d?.summary
   const open = s?.status === 'Open'
   const quotes = d?.quotations ?? []

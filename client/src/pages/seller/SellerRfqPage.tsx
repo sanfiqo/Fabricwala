@@ -3,8 +3,10 @@ import { useQuery } from '@tanstack/react-query'
 import { FileQuestion } from 'lucide-react'
 import { sellerRfqApi } from '@/api/endpoints'
 import { qk } from '@/api/keys'
-import { RfqCard, unitLabel } from '@/components/RfqParts'
+import { RfqCard, RfqPagination, unitLabel } from '@/components/RfqParts'
 import { SearchBox } from '@/components/SearchBox'
+import { Field, Select } from '@/components/ui/field'
+import { useCategories } from '@/hooks'
 import { Badge, EmptyState, ErrorState, PageHeader, Segmented, Skeleton } from '@/components/ui/misc'
 import { fmt, S } from '@/i18n'
 import { money } from '@/lib/utils'
@@ -15,8 +17,20 @@ type Tab = 'feed' | 'mine'
 export default function SellerRfqPage() {
   const [tab, setTab] = useState<Tab>('feed')
   const [term, setTerm] = useState('')
-  const feed = useQuery({ queryKey: qk.sellerRfqs(term), queryFn: () => sellerRfqApi.feed(term || undefined), enabled: tab === 'feed' })
-  const mine = useQuery({ queryKey: qk.sellerQuotes, queryFn: () => sellerRfqApi.mine(), enabled: tab === 'mine' })
+  const [categoryId, setCategoryId] = useState<number>()
+  const [quoteStatus, setQuoteStatus] = useState('')
+  const [page, setPage] = useState(1)
+  const categories = useCategories()
+  const feed = useQuery({
+    queryKey: qk.sellerRfqList(term, categoryId, page),
+    queryFn: () => sellerRfqApi.feed(term || undefined, categoryId, page),
+    enabled: tab === 'feed',
+  })
+  const mine = useQuery({
+    queryKey: qk.sellerQuoteList(quoteStatus, page),
+    queryFn: () => sellerRfqApi.mine(quoteStatus || undefined, page),
+    enabled: tab === 'mine',
+  })
   const active = tab === 'feed' ? feed : mine
 
   return (
@@ -25,13 +39,30 @@ export default function SellerRfqPage() {
       <div className="space-y-3 px-4 pt-4">
         <Segmented
           value={tab}
-          onChange={setTab}
+          onChange={(next) => { setTab(next); setPage(1) }}
           options={[
             { value: 'feed', label: S.rfq.sTabFeed },
             { value: 'mine', label: S.rfq.sTabMine },
           ]}
         />
-        {tab === 'feed' && <SearchBox key="rfq-search" initial={term} onSearch={setTerm} placeholder={S.rfq.sSearch} className="w-full" />}
+        {tab === 'feed' ? (
+          <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
+            <SearchBox initial={term} onSearch={(value) => { setTerm(value.trim().slice(0, 100)); setPage(1) }} placeholder={S.rfq.sSearch} className="w-full" />
+            <Field label={S.rfq.fCategory}>
+              {(id) => <Select id={id} value={categoryId ?? ''} onChange={(event) => { setCategoryId(Number(event.target.value) || undefined); setPage(1) }}>
+                <option value="">{S.rfq.allCategories}</option>
+                {categories.data?.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+              </Select>}
+            </Field>
+          </div>
+        ) : (
+          <Field label={S.rfq.quoteFilter}>
+            {(id) => <Select id={id} value={quoteStatus} onChange={(event) => { setQuoteStatus(event.target.value); setPage(1) }}>
+              <option value="">{S.rfq.allQuotes}</option>
+              {Object.entries(S.rfq.quoteStatus).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </Select>}
+          </Field>
+        )}
 
         {active.isLoading ? (
           <div role="status" aria-label={S.app.loading} className="space-y-3">
@@ -72,6 +103,7 @@ export default function SellerRfqPage() {
             ))}
           </ul>
         )}
+        {active.data && <RfqPagination page={page} total={active.data.total} pageSize={active.data.pageSize} onPage={setPage} />}
       </div>
     </div>
   )

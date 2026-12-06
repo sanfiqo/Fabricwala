@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { MapPin } from 'lucide-react'
 import type { RfqStatus, RfqSummary } from '@/api/types'
+import { Button } from '@/components/ui/button'
 import { Badge, type Tone } from '@/components/ui/misc'
 import { fmt, S } from '@/i18n'
 import { formatShortDate } from '@/lib/utils'
@@ -32,5 +33,17 @@ export function RfqCard({ r, to, footer }: { r: RfqSummary; to: string; footer?:
       {r.status !== 'Draft' && <p className="mt-0.5 text-[13px] text-mute">{fmt(S.rfq.openUntil, { date: formatShortDate(r.expiresAt) })}</p>}
       {footer && <div className="mt-2 border-t border-line pt-2 text-sm">{footer}</div>}
     </Link>
+  )
+}
+
+export function RfqPagination({ page, total, pageSize, onPage }: { page: number; total: number; pageSize: number; onPage: (next: number) => void }) {
+  const last = Math.max(1, Math.ceil(total / pageSize))
+  if (page === 1 && last === 1) return null
+  return (
+    <nav aria-label={S.rfq.resultPages} className="mt-5 flex items-center justify-between gap-2">
+      <Button size="sm" variant="outline" onClick={() => onPage(page - 1)} disabled={page <= 1}>{S.sourcing.previous}</Button>
+      <span className="text-sm tabular-nums text-mute" aria-live="polite">{page} / {last}</span>
+      <Button size="sm" variant="outline" onClick={() => onPage(page + 1)} disabled={page >= last}>{S.sourcing.next}</Button>
+    </nav>
   )
 }

@@ -290,3 +290,16 @@ Owner has only Razorpay test keys (17 Nov 2026); MSG91, R2, WhatsApp and Route a
 - [x] C.2 B2B-16 Invoice register for the accountant (`docs/INVOICING.md`): CSV and JSON for sellers and the platform; credit notes in minus; GST split; migration `AddInvoiceRegister`.
 - [x] C.3 Category alerts for new requests (in-app, at most 50 manufacturers).
 - [x] F5.4 performance: benchmark run at 20,000 products and the catalogue queries rebuilt (see `docs/PERFORMANCE.md`); stored lowest and highest price on the product (`AddProductPriceColumns`).
+
+
+### V1 sourcing follow-up
+- [x] C.4.1 Save a private buyer RFQ draft from the existing request form.
+- [x] C.4.2 Reopen and edit a draft with its saved pincode, dates and fulfillment details.
+- [x] C.4.3 Publish a saved draft from the buyer workspace.
+- [x] C.4.4 Delete an unpublished draft with confirmation.
+- [x] C.4.5 Separate buyer drafts, open requests, awards and closed history.
+- [x] C.4.6 Page buyer requests within the selected status.
+- [x] C.4.7 Page the seller request feed and quotation history.
+- [x] C.4.8 Filter the seller feed by category and quotations by status.
+- [x] C.4.9 Route current and previously stored RFQ notifications to their request screens.
+- [x] C.4.10 Cover draft isolation and lifecycle in HTTP tests and the desktop/mobile sourcing checks.

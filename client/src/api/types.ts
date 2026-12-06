@@ -473,6 +473,8 @@ export interface RfqDetail {
   quotations: Quotation[]
   /** Only for the winning manufacturer, after the request is awarded. */
   buyerContact?: RfqContact | null
+  draftDeliveryPincode?: string | null
+  draftExpiresInDays?: number | null
 }
 export interface QuotationInput {
   pricePerUnit: number

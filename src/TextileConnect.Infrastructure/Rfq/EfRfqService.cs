@@ -132,7 +132,7 @@ WHERE `Id` = {retailerBusinessId} AND `IsDeleted` = 0 FOR UPDATE").AsNoTracking(
             var sellers = await db.Products.AsNoTracking().Where(p => p.CategoryId == alertCategory && !p.IsDeleted && p.Status == ProductStatus.Active).Select(p => p.SellerBusinessId).Distinct().Take(MaxCategoryAlerts * 2).ToListAsync(cancellationToken);
             var approved = await db.Businesses.AsNoTracking().Where(b => sellers.Contains(b.Id) && !b.IsDeleted && b.BusinessType == BusinessType.Manufacturer && b.VerificationStatus == VerificationStatus.Approved)
                 .Select(b => b.Id).Take(MaxCategoryAlerts).ToListAsync(cancellationToken);
-            await NotifyBusinessesAsync(approved, "New request for quotation", $"A buyer asks for {rfq.Quantity} pieces: \"{rfq.Title}\".", $"/seller/rfqs/{rfq.Id}", now, cancellationToken);
+            await NotifyBusinessesAsync(approved, "New request for quotation", $"A buyer asks for {rfq.Quantity} pieces: \"{rfq.Title}\".", $"/seller/rfq/{rfq.Id}", now, cancellationToken);
         }
         await SaveOrConflictAsync(cancellationToken);
         if (transaction is not null) await transaction.CommitAsync(cancellationToken);
@@ -180,7 +180,7 @@ WHERE `Id` = {retailerBusinessId} AND `IsDeleted` = 0 FOR UPDATE").AsNoTracking(
         rfq.Status = RfqStatus.Awarded; rfq.AwardedQuotationId = chosen.Id; rfq.UpdatedAtUtc = now;
         chosen.Status = QuotationStatus.Accepted; chosen.UpdatedAtUtc = now;
         var rejected = await RejectSubmittedAsync(rfq.Id, chosen.Id, now, cancellationToken);
-        await NotifySellersAsync([chosen.SellerBusinessId], "Your quotation was accepted", $"The buyer accepted your quotation for \"{rfq.Title}\". Open the request to see how to reach them.", now, cancellationToken, $"/seller/rfqs/{rfq.Id}");
+        await NotifySellersAsync([chosen.SellerBusinessId], "Your quotation was accepted", $"The buyer accepted your quotation for \"{rfq.Title}\". Open the request to see how to reach them.", now, cancellationToken, $"/seller/rfq/{rfq.Id}");
         await NotifySellersAsync(rejected, "Another quotation was chosen", $"The buyer chose another quotation for \"{rfq.Title}\".", now, cancellationToken);
         audit?.Record("rfq.awarded", nameof(Domain.Rfq.Rfq), rfq.Id, $"quotation {chosen.Id}, {chosen.PricePerUnit.ToString("0.00", CultureInfo.InvariantCulture)} per unit");
         await SaveOrConflictAsync(cancellationToken);
@@ -233,7 +233,7 @@ WHERE `Id` = {retailerBusinessId} AND `IsDeleted` = 0 FOR UPDATE").AsNoTracking(
         if (isNew)
         {
             var sellerName = await db.Businesses.AsNoTracking().Where(x => x.Id == sellerBusinessId).Select(x => x.DisplayName).SingleAsync(cancellationToken);
-            await NotifyBusinessesAsync([rfq.RetailerBusinessId], "New quotation", $"{sellerName} sent a quotation for \"{rfq.Title}\".", $"/rfqs/{rfq.Id}", now, cancellationToken);
+            await NotifyBusinessesAsync([rfq.RetailerBusinessId], "New quotation", $"{sellerName} sent a quotation for \"{rfq.Title}\".", $"/shop/rfq/{rfq.Id}", now, cancellationToken);
         }
         await db.SaveChangesAsync(cancellationToken);
         return await GetForSellerAsync(sellerBusinessId, rfqId, cancellationToken);
@@ -290,7 +290,7 @@ WHERE `Id` = {retailerBusinessId} AND `IsDeleted` = 0 FOR UPDATE").AsNoTracking(
         if (!IsOpen(rfq, now)) throw Rule("rfq_not_open", "This request is no longer open.", 409);
         rfq.Status = RfqStatus.Closed; rfq.UpdatedAtUtc = now;
         var rejected = await RejectSubmittedAsync(rfq.Id, null, now, cancellationToken);
-        await NotifyBusinessesAsync([rfq.RetailerBusinessId], "Request closed", $"Your request \"{rfq.Title}\" was closed by the marketplace team.", $"/rfqs/{rfq.Id}", now, cancellationToken);
+        await NotifyBusinessesAsync([rfq.RetailerBusinessId], "Request closed", $"Your request \"{rfq.Title}\" was closed by the marketplace team.", $"/shop/rfq/{rfq.Id}", now, cancellationToken);
         await NotifySellersAsync(rejected, "Request closed", $"The request \"{rfq.Title}\" was closed by the marketplace team.", now, cancellationToken);
         audit?.Record("rfq.closed", nameof(Domain.Rfq.Rfq), rfq.Id, string.IsNullOrWhiteSpace(reason) ? null : (reason.Length > 200 ? reason[..200] : reason));
         await SaveOrConflictAsync(cancellationToken);
@@ -306,6 +306,8 @@ WHERE `Id` = {retailerBusinessId} AND `IsDeleted` = 0 FOR UPDATE").AsNoTracking(
         {
             "Open" => query.Where(x => x.Status == RfqStatus.Open && x.ExpiresAtUtc > now),
             "Expired" => query.Where(x => x.Status == RfqStatus.Open && x.ExpiresAtUtc <= now),
+            "History" => query.Where(x => x.Status == RfqStatus.Closed || x.Status == RfqStatus.Cancelled
+                || (x.Status == RfqStatus.Open && x.ExpiresAtUtc <= now)),
             _ => query.Where(x => x.Status == status)
         };
     }
@@ -352,7 +354,10 @@ WHERE `Id` = {retailerBusinessId} AND `IsDeleted` = 0 FOR UPDATE").AsNoTracking(
         var views = quotations.Select(x => View(x, businesses.TryGetValue(x.SellerBusinessId, out var seller) ? seller.DisplayName : string.Empty, x.SellerBusinessId == viewerSellerId,
             viewerSellerId is null && x.Status == QuotationStatus.Accepted ? ContactOf(x.SellerBusinessId) : null)).ToList();
         var buyerContact = viewerSellerId.HasValue && quotations.Any(x => x.Status == QuotationStatus.Accepted) ? ContactOf(rfq.RetailerBusinessId) : null;
-        return new RfqDetail(summary, rfq.Description, rfq.NeededByUtc, views, buyerContact);
+        var isBuyerDraft = viewerSellerId is null && rfq.Status == RfqStatus.Draft;
+        return new RfqDetail(summary, rfq.Description, rfq.NeededByUtc, views, buyerContact,
+            isBuyerDraft ? rfq.DeliveryPincode : null,
+            isBuyerDraft ? (int)Math.Round((rfq.ExpiresAtUtc - rfq.UpdatedAtUtc).TotalDays) : null);
     }
 
     /// <summary>Marks every waiting quotation of the request as rejected (except <paramref name="exceptId"/>) and returns the manufacturers who sent them.</summary>
@@ -363,7 +368,7 @@ WHERE `Id` = {retailerBusinessId} AND `IsDeleted` = 0 FOR UPDATE").AsNoTracking(
         return waiting.Select(x => x.SellerBusinessId).Distinct().ToArray();
     }
 
-    private Task NotifySellersAsync(IEnumerable<long> sellerIds, string title, string message, DateTime now, CancellationToken cancellationToken, string link = "/seller/rfqs")
+    private Task NotifySellersAsync(IEnumerable<long> sellerIds, string title, string message, DateTime now, CancellationToken cancellationToken, string link = "/seller/rfq")
         => NotifyBusinessesAsync(sellerIds, title, message, link, now, cancellationToken);
 
     private async Task NotifyBusinessesAsync(IEnumerable<long> businessIds, string title, string message, string link, DateTime now, CancellationToken cancellationToken)

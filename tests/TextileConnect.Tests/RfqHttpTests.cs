@@ -106,6 +106,43 @@ public sealed class RfqHttpTests
         Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync("/api/v1/seller/rfqs")).StatusCode);
     }
 
+    [Fact]
+    public async Task Private_drafts_can_be_edited_published_and_discarded_by_the_buyer_only()
+    {
+        await using var world = await StartAsync();
+        var saved = await world.Retailer.PostAsJsonAsync("/api/v1/rfqs/drafts", Body());
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        var draft = await JsonAsync(saved);
+        var id = draft.GetProperty("summary").GetProperty("id").GetInt64();
+        Assert.Equal("Draft", draft.GetProperty("summary").GetProperty("status").GetString());
+        Assert.Equal("452001", draft.GetProperty("draftDeliveryPincode").GetString());
+        Assert.Equal(14, draft.GetProperty("draftExpiresInDays").GetInt32());
+        Assert.Equal(HttpStatusCode.NotFound, (await world.OtherRetailer.GetAsync($"/api/v1/rfqs/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await world.SellerA.GetAsync($"/api/v1/seller/rfqs/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await world.OtherRetailer.DeleteAsync($"/api/v1/rfqs/drafts/{id}")).StatusCode);
+
+        var update = await world.Retailer.PutAsJsonAsync($"/api/v1/rfqs/drafts/{id}", Body(quantity: 120));
+        Assert.Equal(HttpStatusCode.OK, update.StatusCode);
+        var list = await JsonAsync(await world.Retailer.GetAsync("/api/v1/rfqs?status=Draft&pageSize=1"));
+        Assert.Equal(1, list.GetProperty("total").GetInt32());
+        Assert.Equal(120, list.GetProperty("items")[0].GetProperty("quantity").GetInt32());
+
+        var publish = await world.Retailer.PostAsJsonAsync($"/api/v1/rfqs/drafts/{id}/publish", Body(quantity: 120));
+        Assert.Equal(HttpStatusCode.OK, publish.StatusCode);
+        Assert.Equal("Open", (await JsonAsync(publish)).GetProperty("summary").GetProperty("status").GetString());
+        var supplierView = await JsonAsync(await world.SellerA.GetAsync($"/api/v1/seller/rfqs/{id}"));
+        Assert.Equal(JsonValueKind.Null, supplierView.GetProperty("draftDeliveryPincode").ValueKind);
+        Assert.Equal(HttpStatusCode.NotFound, (await world.Retailer.DeleteAsync($"/api/v1/rfqs/drafts/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await world.Retailer.PostAsync($"/api/v1/rfqs/{id}/cancel", null)).StatusCode);
+        var history = await JsonAsync(await world.Retailer.GetAsync("/api/v1/rfqs?status=History&pageSize=1"));
+        Assert.Equal(id, history.GetProperty("items")[0].GetProperty("id").GetInt64());
+
+        var second = await JsonAsync(await world.Retailer.PostAsJsonAsync("/api/v1/rfqs/drafts", Body()));
+        var secondId = second.GetProperty("summary").GetProperty("id").GetInt64();
+        Assert.Equal(HttpStatusCode.NoContent, (await world.Retailer.DeleteAsync($"/api/v1/rfqs/drafts/{secondId}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await world.Retailer.GetAsync($"/api/v1/rfqs/{secondId}")).StatusCode);
+    }
+
     // ---- asking -----------------------------------------------------------------------------------------------------------------
 
     [Fact]
@@ -178,7 +215,8 @@ public sealed class RfqHttpTests
         using (var scope = world.Fixture.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<MarketplaceDbContext>();
-            Assert.Equal(2, await db.Notifications.CountAsync(x => x.UserId == "u-retailer" && x.Title == "New quotation"));
+            Assert.Equal(2, await db.Notifications.CountAsync(x => x.UserId == "u-retailer" && x.Title == "New quotation"
+                && x.Link == $"/shop/rfq/{id}"));
         }
 
         // Accept the one of Kapoor Knits.
@@ -315,7 +353,7 @@ public sealed class RfqHttpTests
         var told = await notifications.Where(x => x.Title == "New request for quotation").ToListAsync();
         var one = Assert.Single(told);
         Assert.Equal("u-seller-a", one.UserId);
-        Assert.Equal($"/seller/rfqs/{withCategory}", one.Link);
+        Assert.Equal($"/seller/rfq/{withCategory}", one.Link);
     }
 
     [Fact]

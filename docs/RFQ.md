@@ -55,3 +55,8 @@ Buyer drafts use `POST /api/v1/rfqs/drafts`, `PUT /api/v1/rfqs/drafts/{id}`, and
 ## 6. Switching it on
 `PUT /api/v1/admin/features/Rfq` with `{ "on": true }` as an admin (it is written to the audit log), or in a database: the platform setting `Feature.Rfq` = `on`. Development seeds it on. Before the owner switches it on in a live system: decide what the support and grievance process is for disputes between a retailer and a manufacturer, and tell both sides in the terms that the platform only connects them for these deals.
 Tables: `Rfqs`, `RfqQuotations` (migration `AddRfq`; see `DATA_MODEL.md`).
+
+
+The buyer workspace lists Drafts, Open, Awarded and Closed separately. The Closed tab uses `status=History` to include closed, cancelled and expired requests. The API still accepts individual status filters. Each tab is paged. When a buyer opens a private draft, the detail response includes `draftDeliveryPincode` and `draftExpiresInDays` to restore the form. These fields are empty on published requests and seller responses.
+
+The manufacturer feed supports text and category filters. My quotations supports status filtering. Both lists are paged. RFQ notifications open the request in the corresponding buyer or seller workspace.

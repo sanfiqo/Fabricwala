@@ -1,21 +1,26 @@
-import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { FileQuestion } from 'lucide-react'
 import { rfqApi } from '@/api/endpoints'
 import { qk } from '@/api/keys'
-import { RfqCard } from '@/components/RfqParts'
+import { RfqCard, RfqPagination } from '@/components/RfqParts'
 import { EmptyState, ErrorState, LinkButton, PageHeader, Segmented, Skeleton } from '@/components/ui/misc'
 import { S } from '@/i18n'
 
-type Tab = 'open' | 'done' | 'old'
+const tabs = [
+  { value: 'Open', label: S.rfq.tabOpen },
+  { value: 'Draft', label: S.rfq.tabDraft },
+  { value: 'Awarded', label: S.rfq.tabDone },
+  { value: 'History', label: S.rfq.tabOld },
+] as const
 
-/** "My requests": what the shop asked for, with how many quotations came. Tabs: open, awarded, closed. */
 export default function RfqListPage() {
-  const [tab, setTab] = useState<Tab>('open')
-  const list = useQuery({ queryKey: qk.rfqs(), queryFn: () => rfqApi.list() })
-  const all = list.data?.items ?? []
-  const pick = (t: Tab) => all.filter((r) => (t === 'open' ? r.status === 'Open' : t === 'done' ? r.status === 'Awarded' : r.status !== 'Open' && r.status !== 'Awarded'))
-  const items = pick(tab)
+  const [params, setParams] = useSearchParams()
+  const tab = tabs.find(({ value }) => value === params.get('status'))?.value ?? 'Open'
+  const parsedPage = Number(params.get('page'))
+  const page = Number.isSafeInteger(parsedPage) && parsedPage > 0 && parsedPage <= 1_000_000 ? parsedPage : 1
+  const list = useQuery({ queryKey: qk.rfqList(tab, page), queryFn: () => rfqApi.list(tab, page) })
+  const items = list.data?.items ?? []
 
   return (
     <div className="pb-6">
@@ -23,12 +28,8 @@ export default function RfqListPage() {
       <div className="px-4 pt-4">
         <Segmented
           value={tab}
-          onChange={setTab}
-          options={[
-            { value: 'open', label: S.rfq.tabOpen, count: pick('open').length },
-            { value: 'done', label: S.rfq.tabDone, count: pick('done').length },
-            { value: 'old', label: S.rfq.tabOld, count: pick('old').length },
-          ]}
+          onChange={(status) => setParams({ status })}
+          options={[...tabs]}
         />
         <div className="mt-4">
           {list.isLoading ? (
@@ -41,9 +42,9 @@ export default function RfqListPage() {
           ) : items.length === 0 ? (
             <EmptyState
               icon={<FileQuestion className="size-7" aria-hidden />}
-              title={S.rfq.emptyMine}
-              sub={S.rfq.emptyMineSub}
-              action={tab === 'open' ? <LinkButton to="/shop/rfq/new">{S.rfq.newAction}</LinkButton> : undefined}
+              title={tab === 'Draft' ? S.rfq.noDrafts : S.rfq.emptyMine}
+              sub={tab === 'Open' ? S.rfq.emptyMineSub : undefined}
+              action={(tab === 'Open' || tab === 'Draft') ? <LinkButton to="/shop/rfq/new">{S.rfq.newAction}</LinkButton> : undefined}
             />
           ) : (
             <ul className="space-y-3">
@@ -54,6 +55,8 @@ export default function RfqListPage() {
               ))}
             </ul>
           )}
+          {list.data && <RfqPagination page={page} total={list.data.total} pageSize={list.data.pageSize}
+            onPage={(next) => setParams({ status: tab, page: String(next) })} />}
         </div>
       </div>
     </div>

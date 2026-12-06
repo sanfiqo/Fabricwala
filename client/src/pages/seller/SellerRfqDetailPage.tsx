@@ -25,7 +25,7 @@ function QuoteForm({ rid, d, mine }: { rid: number; d: RfqDetail; mine?: Quotati
 
   const saved = (data: RfqDetail, msg: string) => {
     qc.setQueryData(qk.sellerRfq(rid), data)
-    void qc.invalidateQueries({ queryKey: qk.sellerRfqs() })
+    void qc.invalidateQueries({ queryKey: qk.sellerRfqs })
     void qc.invalidateQueries({ queryKey: qk.sellerQuotes })
     toast.success(msg)
   }

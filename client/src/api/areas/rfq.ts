@@ -11,6 +11,11 @@ export const rfqApi = {
   list: (status?: string, page = 1) => get<Page<RfqSummary>>('rfqs', { status, page, pageSize: 50 }),
   get: (id: number) => get<RfqDetail>(`rfqs/${id}`),
   create: (input: RfqInput) => post<RfqDetail>('rfqs', input),
+  saveDraft: (input: RfqInput, id?: number) => id === undefined
+    ? post<RfqDetail>('rfqs/drafts', input)
+    : put<RfqDetail>(`rfqs/drafts/${id}`, input),
+  publishDraft: (id: number, input: RfqInput) => post<RfqDetail>(`rfqs/drafts/${id}/publish`, input),
+  deleteDraft: (id: number) => del<void>(`rfqs/drafts/${id}`),
   cancel: (id: number) => post<RfqDetail>(`rfqs/${id}/cancel`),
   accept: (id: number, quotationId: number) => post<RfqDetail>(`rfqs/${id}/quotations/${quotationId}/accept`),
 }

@@ -22,7 +22,8 @@ public sealed record RfqContact(string Name, string Phone);
 public sealed record QuotationView(long Id, long SellerBusinessId, string SellerName, decimal PricePerUnit, int Quantity, decimal Total, int LeadTimeDays, string? Note, string Status,
     DateTime CreatedAt, bool IsMine, RfqContact? Contact);
 
-public sealed record RfqDetail(RfqSummary Summary, string? Description, DateTime? NeededBy, IReadOnlyList<QuotationView> Quotations, RfqContact? BuyerContact);
+public sealed record RfqDetail(RfqSummary Summary, string? Description, DateTime? NeededBy, IReadOnlyList<QuotationView> Quotations, RfqContact? BuyerContact,
+    string? DraftDeliveryPincode = null, int? DraftExpiresInDays = null);
 
 /// <summary>A line of "my quotations" for a manufacturer: the request and the quotation they sent.</summary>
 public sealed record MyQuotationRow(RfqSummary Rfq, QuotationView Quotation);

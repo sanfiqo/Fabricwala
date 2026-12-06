@@ -59,7 +59,11 @@ export default function NotificationsPage() {
 
   const open = (n: NotificationItem) => {
     if (!n.isRead) read.mutate(n.id)
-    if (n.link) nav(n.link, { viewTransition: true })
+    if (n.link) {
+      // Previously stored RFQ notifications use plural paths.
+      const link = n.link.replace(/^\/seller\/rfqs(?=\/|$)/, '/seller/rfq').replace(/^\/rfqs(?=\/|$)/, '/shop/rfq')
+      nav(link, { viewTransition: true })
+    }
   }
   const items = list.data ?? []
   const today = items.filter((n) => sameDay(n.createdAt))

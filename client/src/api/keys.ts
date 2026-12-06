@@ -22,11 +22,14 @@ export const qk = {
   unread: ['notifications', 'unread'] as const,
   adminBusinesses: (status?: string) => (status ? (['admin-businesses', status] as const) : (['admin-businesses'] as const)),
   features: ['features'] as const,
-  rfqs: (status?: string) => (status ? (['rfqs', status] as const) : (['rfqs'] as const)),
+  rfqs: ['rfqs', 'list'] as const,
+  rfqList: (status: string, page: number) => ['rfqs', 'list', status, page] as const,
   rfq: (id: number) => ['rfqs', 'detail', id] as const,
-  sellerRfqs: (q?: string) => (q ? (['seller-rfqs', q] as const) : (['seller-rfqs'] as const)),
+  sellerRfqs: ['seller-rfqs', 'list'] as const,
+  sellerRfqList: (q: string, categoryId: number | undefined, page: number) => ['seller-rfqs', 'list', q, categoryId, page] as const,
   sellerRfq: (id: number) => ['seller-rfqs', 'detail', id] as const,
   sellerQuotes: ['seller-quotes'] as const,
+  sellerQuoteList: (status: string, page: number) => ['seller-quotes', status, page] as const,
   adminDashboard: ['admin-dashboard'] as const,
 }
 
