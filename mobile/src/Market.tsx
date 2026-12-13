@@ -8,12 +8,16 @@ import {
 } from "react-native";
 import {
   Bell,
+  FilePenLine,
+  ClipboardList,
+  ArrowRight,
+  UsersRound,
   SlidersHorizontal,
   ArrowUpRight,
   Search,
   ChevronRight,
 } from "lucide-react-native";
-import { T, Title, Mark, Tap, Btn, c, row, shade, Photo } from "./ui";
+import { T, Title, Mark, Tap, Btn, c, row } from "./ui";
 import { Load } from "./data";
 import {
   origin,
@@ -64,13 +68,12 @@ export function SearchBar({
     <View
       style={{
         ...row,
-        backgroundColor: c.white,
-        boxShadow: shade,
+        backgroundColor: c.quiet,
         gap: 0,
-        borderRadius: 60,
+        borderRadius: 16,
         paddingLeft: 4,
         paddingRight: 4,
-        minHeight: 56,
+        minHeight: 50,
         borderWidth: 1,
         borderColor: focused ? c.accent : c.line,
       }}
@@ -122,12 +125,12 @@ const textiles = [
 function Heading({ title, on }: { title: string; on?: () => void }) {
   return (
     <View style={{ ...row, justifyContent: "space-between", flexWrap: "wrap" }}>
-      <T size={19} b={700}>
+      <T size={20} b={800} style={{ letterSpacing: -0.65 }}>
         {title}
       </T>
       {on && (
         <Tap on={on} label={"View all " + title}>
-          <T b={600} style={{ color: c.accent }}>
+          <T b={600} size={13} style={{ color: c.accent }}>
             View all
           </T>
         </Tap>
@@ -182,35 +185,32 @@ export function Home({ go, seller, rfq }: Nav) {
     "Fabrics",
   );
   const [filters, toggle] = useState(false);
-  const services: [
-    React.ComponentProps<typeof Mark>["name"],
-    string,
-    Route["name"],
-  ][] = [
-    ["fabric", "Fabrics", "Fabrics"],
-    ["mill", "Suppliers", "Suppliers"],
-  ];
-  if (seller) services.unshift(["people", "Buyers", "Buyers"]);
-  if (rfq) {
-    if (!seller) services.push(["request", "Post request", "New"]);
-    services.push(
-      ["inbox", seller ? "Buyer needs" : "My requests", "Requests"],
-      [
-        seller ? "request" : "draft",
-        seller ? "My quotes" : "Drafts",
-        seller ? "Quotes" : "Drafts",
-      ],
-    );
-  }
-  services.push(["profile", "My business", "Account"]);
-  const size = small ? 23 : 28;
+  const size = small ? 29 : 35;
+  const destination: Route["name"] = seller
+    ? rfq
+      ? "Requests"
+      : "Buyers"
+    : rfq
+      ? "New"
+      : "Fabrics";
+  const shortcuts: [typeof FilePenLine, string, Route["name"]][] = seller
+    ? [
+        [UsersRound, "Find buyers", "Buyers"],
+        [FilePenLine, "My quotes", "Quotes"],
+      ]
+    : [
+        [ClipboardList, "My requests", "Requests"],
+        [FilePenLine, "Drafts", "Drafts"],
+      ];
   return (
     <>
       <View style={{ gap: 12 }}>
         <SearchBar
           hint={
             scope === "Fabrics"
-              ? "Search cotton, silk, denim…"
+              ? small
+                ? "Search fabrics…"
+                : "Search fabrics or materials"
               : "Search " + scope.toLowerCase()
           }
           on={(q) => go({ name: scope, q })}
@@ -244,62 +244,125 @@ export function Home({ go, seller, rfq }: Nav) {
         )}
       </View>
       <View
-        style={{ ...row, flexDirection: stack ? "column" : "row", gap: 12 }}
-      >
-        <Photo />
-        <View style={{ gap: 12, ...(!stack && { flex: 1 }) }}>
-          <T size={size} b={800}>
-            {seller ? "Meet new" : "Find your"}
-            {"\n"}
-            <T size={size} b={800} style={{ color: c.accent }}>
-              {seller ? "buyers." : "perfect"}
-            </T>
-            {seller ? "" : " fabric."}
-          </T>
-          <T size={13} style={{ color: c.sub }}>
-            {seller
-              ? "Connect with textile businesses."
-              : "Source directly from mills and wholesalers."}
-          </T>
-          <Tap
-            label={seller ? "Find buyers" : "Explore fabrics"}
-            solid
-            on={() => go({ name: seller ? "Buyers" : "Fabrics" })}
-            style={{
-              alignSelf: "flex-start",
-              borderRadius: 30,
-              backgroundColor: c.accent,
-            }}
-          >
-            <ArrowUpRight color={c.white} />
-          </Tap>
-        </View>
-      </View>
-      <View
         style={{
-          flexDirection: "row",
-          flexWrap: "wrap",
-          rowGap: 20,
-          marginVertical: 4,
+          overflow: "hidden",
+          backgroundColor: "#062D28",
+          borderRadius: 24,
+          padding: small ? 18 : 22,
+          gap: 18,
         }}
       >
-        {services.map(([icon, label, name]) => (
-          <Tap
-            key={name}
-            on={() => go({ name })}
+        <Image
+          source={require("../assets/hero.webp")}
+          resizeMode="cover"
+          style={{
+            position: "absolute",
+            width: "100%",
+            height: "100%",
+            top: 0,
+            left: 0,
+          }}
+        />
+        <View
+          style={{
+            position: "absolute",
+            inset: 0,
+            backgroundColor: "rgba(0,20,16,.42)",
+          }}
+        />
+        <View
+          style={{
+            gap: 2,
+            alignSelf: "flex-start",
+            backgroundColor: "rgba(0,20,16,.18)",
+            borderRadius: 8,
+          }}
+        >
+          <T
+            size={size}
             style={{
-              width: stack || services.length === 4 ? "50%" : "33.33%",
-              justifyContent: "flex-start",
-              gap: 6,
+              fontFamily: "display",
+              color: c.white,
+              lineHeight: size + 2,
             }}
           >
-            <Mark name={icon} />
-            <T size={13} b={600} style={{ textAlign: "center" }}>
-              {label}
-            </T>
-          </Tap>
-        ))}
+            {seller ? "Discover" : "Source fabric"}
+          </T>
+          <T
+            size={size}
+            style={{
+              fontFamily: "italic",
+              color: "#FFE6B6",
+              lineHeight: size + 5,
+            }}
+          >
+            {seller ? "new buyers." : "in bulk."}
+          </T>
+        </View>
+        <Tap
+          on={() => go({ name: destination })}
+          style={{
+            ...row,
+            borderRadius: 32,
+            backgroundColor: c.white,
+            alignSelf: "flex-start",
+            paddingHorizontal: 16,
+            paddingVertical: 8,
+          }}
+        >
+          <T b={700} size={13}>
+            {seller
+              ? rfq
+                ? "Buyer requests"
+                : "Find buyers"
+              : rfq
+                ? "Post a request"
+                : "Browse fabrics"}
+          </T>
+          <ArrowRight size={17} color={c.ink} />
+        </Tap>
       </View>
+      {rfq && (
+        <View
+          style={{
+            ...row,
+            flexWrap: "wrap",
+            backgroundColor: c.tint,
+            borderRadius: 16,
+            paddingVertical: 4,
+            gap: 0,
+          }}
+        >
+          {shortcuts.map(([Icon, label, name], index) => (
+            <Tap
+              key={name}
+              on={() => go({ name })}
+              style={{
+                ...row,
+                ...(stack ? { width: "100%" } : { flex: 1 }),
+                gap: small ? 5 : 8,
+              }}
+            >
+              {index === 1 && !stack && (
+                <View
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    width: 1,
+                    height: 22,
+                    backgroundColor: "#C2DCD7",
+                  }}
+                />
+              )}
+              <Icon color={c.accent} size={19} strokeWidth={1.8} />
+              <T size={small ? 12 : 13} b={700} style={{ color: c.accent }}>
+                {label}
+              </T>
+              <ChevronRight color={c.accent} size={14} />
+            </Tap>
+          ))}
+        </View>
+      )}
       <Load<{ count: number }> url="notifications/unread-count">
         {({ count }) =>
           count > 0 ? (
@@ -318,12 +381,12 @@ export function Home({ go, seller, rfq }: Nav) {
           ) : null
         }
       </Load>
-      <View style={{ gap: 16 }}>
-        <Heading title="Shop by fabric" />
+      <View style={{ gap: 4 }}>
+        <Heading title="Shop by fabric" on={() => go({ name: "Fabrics" })} />
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 16 }}
+          contentContainerStyle={{ gap: 12 }}
         >
           {textiles.map(([label, img]) => (
             <Tap
@@ -343,7 +406,11 @@ export function Home({ go, seller, rfq }: Nav) {
             >
               <Image
                 source={img}
-                style={{ width: 64, height: 64, borderRadius: 32 }}
+                style={{
+                  width: small ? 60 : 72,
+                  height: small ? 66 : 78,
+                  borderRadius: 16,
+                }}
               />
               <T size={13} b={600}>
                 {label}
@@ -353,7 +420,7 @@ export function Home({ go, seller, rfq }: Nav) {
         </ScrollView>
       </View>
       <View style={{ gap: 8 }}>
-        <Heading title="Latest fabrics" on={() => go({ name: "Fabrics" })} />
+        <Heading title="New arrivals" on={() => go({ name: "Fabrics" })} />
         <Load<Page<ProductSummary>> url="products?page=1&pageSize=4&sort=new">
           {(data) =>
             data.items.length ? (

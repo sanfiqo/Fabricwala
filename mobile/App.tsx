@@ -1,3 +1,8 @@
+import {
+  DMSerifDisplay_400Regular,
+  DMSerifDisplay_400Regular_Italic,
+} from "@expo-google-fonts/dm-serif-display";
+import Svg, { Path } from "react-native-svg";
 import React, { useEffect, useState, useCallback } from "react";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -45,6 +50,8 @@ export default function App() {
     m600: Manrope_600SemiBold,
     m700: Manrope_700Bold,
     m800: Manrope_800ExtraBold,
+    display: DMSerifDisplay_400Regular,
+    italic: DMSerifDisplay_400Regular_Italic,
   });
   return (
     <SafeAreaProvider>
@@ -137,7 +144,7 @@ function Shell() {
   return (
     <Expire.Provider value={logout}>
       <SafeAreaView
-        style={{ flex: 1, backgroundColor: showHome ? c.stage : c.canvas }}
+        style={{ flex: 1, backgroundColor: showHome ? c.white : c.canvas }}
       >
         <StatusBar barStyle="dark-content" />
         <KeyboardAvoidingView
@@ -147,35 +154,35 @@ function Shell() {
             width: "100%",
             maxWidth: 600,
             alignSelf: "center",
-            paddingHorizontal: showHome ? (width < 360 ? 3 : 5) : 0,
+            paddingHorizontal: 0,
           }}
         >
           <View
             style={{
               flex: 1,
               backgroundColor: c.white,
-              ...(showHome && {
-                borderRadius: 16,
-                boxShadow:
-                  "-3px 0px 10px rgba(0,0,0,.045),3px 0px 10px rgba(0,0,0,.045),0px 6px 16px rgba(0,0,0,.025)",
-              }),
             }}
           >
             <View
-              style={{ ...row, minHeight: 56, paddingHorizontal: 12, gap: 0 }}
+              style={{ ...row, minHeight: 64, paddingHorizontal: 12, gap: 0 }}
             >
               {stack.length > 1 && (
                 <Tap label="Back" on={back}>
                   <ArrowLeft color={c.ink} />
                 </Tap>
               )}
-              <View style={{ flex: 1, paddingLeft: 6 }}>
-                <T size={19} b={800} style={{ letterSpacing: -0.8 }}>
-                  Fabricwala
-                  <T size={21} b={800} style={{ color: c.accent }}>
-                    .
+              <View style={{ ...row, flex: 1, paddingLeft: 6, gap: 7 }}>
+                <Svg width={29} height={29} viewBox="0 0 32 32">
+                  <Path
+                    fill={c.accent}
+                    d="M1 11L11 1H19L1 19Z M1 23L23 1H31L1 31Z M13 23L23 13H31L13 31Z"
+                  />
+                </Svg>
+                <View style={{ flex: 1 }}>
+                  <T size={23} b={800} style={{ letterSpacing: -1.2 }}>
+                    Fabricwala
                   </T>
-                </T>
+                </View>
               </View>
               {showHome &&
                 (
@@ -193,9 +200,9 @@ function Shell() {
               key={revision + JSON.stringify(stack)}
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={{
-                gap: showHome ? 24 : 16,
+                gap: showHome ? 18 : 16,
                 paddingHorizontal: width < 360 ? 16 : 20,
-                paddingTop: showHome ? 4 : 16,
+                paddingTop: showHome ? 0 : 16,
                 paddingBottom: 32,
               }}
             >
@@ -237,17 +244,25 @@ function Shell() {
                       push(tab === "Home" ? [home] : [home, { name: tab }])
                     }
                   >
-                    <Icon
-                      size={22}
-                      color={name === tab ? c.accent : c.ink}
-                      strokeWidth={name === tab ? 2.4 : 1.75}
-                    />
+                    <View
+                      style={{
+                        paddingVertical: 3,
+                        paddingHorizontal: 14,
+                        borderRadius: 20,
+                        backgroundColor: name === tab ? c.tint : undefined,
+                      }}
+                    >
+                      <Icon
+                        size={22}
+                        color={name === tab ? c.accent : c.ink}
+                        strokeWidth={name === tab ? 2.4 : 1.75}
+                      />
+                    </View>
                     <T
                       size={11}
                       b={name === tab ? 800 : 500}
                       style={{
                         color: name === tab ? c.accent : c.ink,
-                        textDecorationLine: name === tab ? "underline" : "none",
                       }}
                     >
                       {tab}
