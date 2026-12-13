@@ -66,7 +66,7 @@ export function Requests(props: Props) {
                   <T>
                     {r.quantity} {r.unit} · {r.deliveryCity} · {r.status}
                   </T>
-                  <T style={{ color: c.rust }}>
+                  <T style={{ color: c.accent }}>
                     {"rfq" in item
                       ? item.quotation.status
                       : r.quotationCount + " quotes"}

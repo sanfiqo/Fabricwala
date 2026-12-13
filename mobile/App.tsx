@@ -99,6 +99,7 @@ function Shell() {
     ["Home", House],
     ["Fabrics", Search],
     ["Suppliers", Store],
+    ["Alerts", Bell],
     ["Account", UserRound],
   ];
   function page(rfq: boolean) {
@@ -179,7 +180,6 @@ function Shell() {
               {showHome &&
                 (
                   [
-                    [Search, "Fabrics"],
                     [Bell, "Alerts"],
                     [UserRound, "Account"],
                   ] as const
@@ -239,14 +239,14 @@ function Shell() {
                   >
                     <Icon
                       size={22}
-                      color={name === tab ? c.rust : c.ink}
+                      color={name === tab ? c.accent : c.ink}
                       strokeWidth={name === tab ? 2.4 : 1.75}
                     />
                     <T
                       size={11}
                       b={name === tab ? 800 : 500}
                       style={{
-                        color: name === tab ? c.rust : c.ink,
+                        color: name === tab ? c.accent : c.ink,
                         textDecorationLine: name === tab ? "underline" : "none",
                       }}
                     >

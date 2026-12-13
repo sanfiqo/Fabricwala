@@ -19,12 +19,12 @@ export const c = {
   press: "#F2F2F2",
   ink: "#171717",
   sub: "#646464",
-  accent: "#FF651F",
-  active: "#D94B0D",
-  rust: "#B63D05",
-  tint: "#FFF3EB",
+  accent: "#006B63",
+  active: "#004B45",
+  hover: "#005B54",
+  tint: "#EAF6F4",
   border: "#858585",
-  line: "#E9E9E9",
+  line: "#EBEBEB",
 };
 export const row: ViewStyle = {
   flexDirection: "row",
@@ -95,7 +95,7 @@ export function Tap({
         ...(pressed && { backgroundColor: solid ? c.active : c.press }),
         ...(focus && {
           outlineWidth: 2,
-          outlineColor: c.rust,
+          outlineColor: c.accent,
           outlineOffset: 1,
         }),
         opacity: disabled ? 0.6 : 1,
@@ -127,7 +127,9 @@ export function Btn({
         minHeight: 52,
       }}
     >
-      <T b={700}>{title}</T>
+      <T b={700} style={{ color: quiet ? c.ink : c.white }}>
+        {title}
+      </T>
     </Tap>
   );
 }
@@ -143,7 +145,7 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
         onBlur={() => set(false)}
         style={{
           borderWidth: focus ? 2 : 1,
-          borderColor: focus ? c.rust : c.border,
+          borderColor: focus ? c.accent : c.border,
           borderRadius: 14,
           minHeight: 54,
           padding: focus ? 13 : 14,
@@ -194,6 +196,10 @@ export function Photo({ auth = false }: { auth?: boolean }) {
   );
 }
 const icons = {
+  people: [
+    "M3 36v-4q0-9 12-9t12 9v4zM22 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0",
+    "M28 6a7 7 0 0 1 0 13m2 5q10 0 10 9v3h-8",
+  ],
   fabric: [
     "M9 8h23q6 0 6 6v22H10a5 5 0 0 1-5-5V13a5 5 0 0 1 10 0v18a5 5 0 1 1-5-5h5",
     "M22 16h10m-10 5h10m-10 5h6",

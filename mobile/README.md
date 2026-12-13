@@ -12,4 +12,4 @@ Run `npm run typecheck` and `npx expo export` for static and bundling checks. Si
 
 ## Review
 
-The screenshots in ../docs/mobile-preview show the web target at 390 × 844 using test sessions and an empty catalogue. The app has no embedded test accounts or fallback catalogue.
+The screenshots in ../docs/mobile-preview show the web target at 390 × 844 using test sessions and a populated fixture catalogue on home. The app has no embedded test accounts or fallback catalogue.

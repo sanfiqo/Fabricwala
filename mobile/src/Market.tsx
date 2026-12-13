@@ -1,6 +1,18 @@
 import React, { useState } from "react";
-import { View, Image, useWindowDimensions, TextInput } from "react-native";
-import { ArrowUpRight, Search, ChevronRight } from "lucide-react-native";
+import {
+  ScrollView,
+  View,
+  Image,
+  useWindowDimensions,
+  TextInput,
+} from "react-native";
+import {
+  Bell,
+  SlidersHorizontal,
+  ArrowUpRight,
+  Search,
+  ChevronRight,
+} from "lucide-react-native";
 import { T, Title, Mark, Tap, Btn, c, row, shade, Photo } from "./ui";
 import { Load } from "./data";
 import {
@@ -36,10 +48,14 @@ export function SearchBar({
   initial = "",
   on,
   hint,
+  filter,
+  active,
 }: {
   initial?: string;
   on: (q: string) => void;
   hint: string;
+  filter?: () => void;
+  active?: boolean;
 }) {
   const [q, set] = useState(initial),
     [focused, focus] = useState(false);
@@ -50,14 +66,18 @@ export function SearchBar({
         ...row,
         backgroundColor: c.white,
         boxShadow: shade,
+        gap: 0,
         borderRadius: 60,
-        paddingLeft: 20,
+        paddingLeft: 4,
         paddingRight: 4,
         minHeight: 56,
         borderWidth: 1,
-        borderColor: focused ? c.rust : c.line,
+        borderColor: focused ? c.accent : c.line,
       }}
     >
+      <Tap label="Search" on={submit} style={{ borderRadius: 30 }}>
+        <Search color={c.ink} size={21} />
+      </Tap>
       <TextInput
         accessibilityLabel={hint}
         placeholder={hint}
@@ -76,15 +96,92 @@ export function SearchBar({
         returnKeyType="search"
         onSubmitEditing={submit}
       />
-      <Tap label="Search" on={submit} style={{ borderRadius: 30 }}>
-        <Search color={c.ink} size={22} />
-      </Tap>
+      {filter && (
+        <Tap
+          label="Choose search category"
+          on={filter}
+          style={{
+            borderRadius: 30,
+            backgroundColor: active ? c.tint : undefined,
+          }}
+        >
+          <SlidersHorizontal size={20} color={active ? c.accent : c.ink} />
+        </Tap>
+      )}
     </View>
+  );
+}
+const textiles = [
+  ["Cotton", require("../assets/cotton.webp")],
+  ["Silk", require("../assets/silk.webp")],
+  ["Linen", require("../assets/linen.webp")],
+  ["Denim", require("../assets/denim.webp")],
+  ["Knits", require("../assets/knit.webp")],
+  ["Embroidery", require("../assets/embroidered.webp")],
+] as const;
+function Heading({ title, on }: { title: string; on?: () => void }) {
+  return (
+    <View style={{ ...row, justifyContent: "space-between", flexWrap: "wrap" }}>
+      <T size={19} b={700}>
+        {title}
+      </T>
+      {on && (
+        <Tap on={on} label={"View all " + title}>
+          <T b={600} style={{ color: c.accent }}>
+            View all
+          </T>
+        </Tap>
+      )}
+    </View>
+  );
+}
+function FabricTile({ p, go }: { p: ProductSummary; go: Nav["go"] }) {
+  const [failed, fail] = useState(false);
+  return (
+    <Tap
+      on={() => go({ name: "Product", key: p.slug })}
+      style={{ alignItems: "stretch", justifyContent: "flex-start", gap: 6 }}
+    >
+      {p.imageUrl && !failed ? (
+        <Image
+          style={{ width: "100%", aspectRatio: 1, borderRadius: 18 }}
+          source={{
+            uri: p.imageUrl.startsWith("/") ? origin + p.imageUrl : p.imageUrl,
+          }}
+          onError={() => fail(true)}
+        />
+      ) : (
+        <View
+          style={{
+            aspectRatio: 1,
+            backgroundColor: c.quiet,
+            borderRadius: 18,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Mark name="fabric" />
+          <T size={12}>No photo</T>
+        </View>
+      )}
+      <T b={700}>{p.title}</T>
+      <T b={700} style={{ color: c.accent }}>
+        From {money(p.priceFrom)} / {p.unit}
+      </T>
+      <T size={12} style={{ color: c.sub }}>
+        Min. {p.moq} {p.unit} · {p.sellerCity || p.sellerName}
+      </T>
+    </Tap>
   );
 }
 export function Home({ go, seller, rfq }: Nav) {
   const { width, fontScale } = useWindowDimensions(),
-    stack = fontScale > 1.2;
+    stack = fontScale > 1.2,
+    small = width < 360;
+  const [scope, choose] = useState<"Fabrics" | "Suppliers" | "Buyers">(
+    "Fabrics",
+  );
+  const [filters, toggle] = useState(false);
   const services: [
     React.ComponentProps<typeof Mark>["name"],
     string,
@@ -93,7 +190,7 @@ export function Home({ go, seller, rfq }: Nav) {
     ["fabric", "Fabrics", "Fabrics"],
     ["mill", "Suppliers", "Suppliers"],
   ];
-  if (seller) services.push(["request", "Buyers", "Buyers"]);
+  if (seller) services.unshift(["people", "Buyers", "Buyers"]);
   if (rfq) {
     if (!seller) services.push(["request", "Post request", "New"]);
     services.push(
@@ -106,59 +203,84 @@ export function Home({ go, seller, rfq }: Nav) {
     );
   }
   services.push(["profile", "My business", "Account"]);
+  const size = small ? 23 : 28;
   return (
     <>
+      <View style={{ gap: 12 }}>
+        <SearchBar
+          hint={
+            scope === "Fabrics"
+              ? "Search cotton, silk, denim…"
+              : "Search " + scope.toLowerCase()
+          }
+          on={(q) => go({ name: scope, q })}
+          filter={() => toggle(!filters)}
+          active={filters || scope !== "Fabrics"}
+        />
+        {filters && (
+          <View style={{ ...row, flexWrap: "wrap" }}>
+            {(["Fabrics", "Suppliers", "Buyers"] as const)
+              .filter((s) => seller || s !== "Buyers")
+              .map((s) => (
+                <Tap
+                  key={s}
+                  selected={scope === s}
+                  style={{
+                    paddingHorizontal: 12,
+                    backgroundColor: s === scope ? c.tint : c.quiet,
+                  }}
+                  on={() => {
+                    choose(s);
+                    toggle(false);
+                  }}
+                >
+                  <T>
+                    {scope === s ? "✓ " : ""}
+                    {s}
+                  </T>
+                </Tap>
+              ))}
+          </View>
+        )}
+      </View>
       <View
-        style={{
-          ...row,
-          flexDirection: stack ? "column" : "row",
-          minHeight: width < 360 ? 210 : 244,
-          justifyContent: "space-between",
-        }}
+        style={{ ...row, flexDirection: stack ? "column" : "row", gap: 12 }}
       >
-        <View style={{ gap: 8, alignItems: "center" }}>
-          <Photo />
-          <T size={10} b={600} style={{ letterSpacing: 1, color: c.sub }}>
-            FABRIC EDIT
-          </T>
-        </View>
+        <Photo />
         <View style={{ gap: 12, ...(!stack && { flex: 1 }) }}>
-          <T size={width < 360 ? 23 : 29} b={800}>
-            Find your{"\n"}
-            <T size={width < 360 ? 23 : 29} b={800} style={{ color: c.rust }}>
-              fabric
-            </T>{" "}
-            match.
+          <T size={size} b={800}>
+            {seller ? "Meet new" : "Find your"}
+            {"\n"}
+            <T size={size} b={800} style={{ color: c.accent }}>
+              {seller ? "buyers." : "perfect"}
+            </T>
+            {seller ? "" : " fabric."}
           </T>
           <T size={13} style={{ color: c.sub }}>
-            Discover mills and wholesalers.
+            {seller
+              ? "Connect with textile businesses."
+              : "Source directly from mills and wholesalers."}
           </T>
           <Tap
-            label="Explore fabrics"
+            label={seller ? "Find buyers" : "Explore fabrics"}
             solid
-            on={() => go({ name: "Fabrics" })}
+            on={() => go({ name: seller ? "Buyers" : "Fabrics" })}
             style={{
-              backgroundColor: c.accent,
-              borderRadius: 30,
               alignSelf: "flex-start",
+              borderRadius: 30,
+              backgroundColor: c.accent,
             }}
           >
-            <ArrowUpRight color={c.ink} />
+            <ArrowUpRight color={c.white} />
           </Tap>
         </View>
-      </View>
-      <View style={{ marginTop: width < 360 || stack ? -12 : -24 }}>
-        <SearchBar
-          hint="Search fabrics or materials"
-          on={(q) => go({ name: "Fabrics", q })}
-        />
       </View>
       <View
         style={{
           flexDirection: "row",
           flexWrap: "wrap",
           rowGap: 20,
-          marginVertical: 8,
+          marginVertical: 4,
         }}
       >
         {services.map(([icon, label, name]) => (
@@ -166,9 +288,9 @@ export function Home({ go, seller, rfq }: Nav) {
             key={name}
             on={() => go({ name })}
             style={{
-              width: stack ? "50%" : "33.33%",
+              width: stack || services.length === 4 ? "50%" : "33.33%",
               justifyContent: "flex-start",
-              gap: 8,
+              gap: 6,
             }}
           >
             <Mark name={icon} />
@@ -178,23 +300,134 @@ export function Home({ go, seller, rfq }: Nav) {
           </Tap>
         ))}
       </View>
-      <View style={{ ...row, justifyContent: "space-between" }}>
-        <T b={700} size={19}>
-          Latest fabrics
-        </T>
-        <Tap on={() => go({ name: "Fabrics" })}>
-          <T style={{ color: c.rust }}>View all</T>
-        </Tap>
-      </View>
-      <Load<Page<ProductSummary>> url="products?page=1&pageSize=4&sort=new">
-        {(data) =>
-          data.items.length ? (
-            data.items.map((p) => <Product key={p.id} p={p} go={go} />)
-          ) : (
-            <T>No fabrics listed yet.</T>
-          )
+      <Load<{ count: number }> url="notifications/unread-count">
+        {({ count }) =>
+          count > 0 ? (
+            <Tap
+              on={() => go({ name: "Alerts" })}
+              style={{ ...row, backgroundColor: c.tint, paddingHorizontal: 12 }}
+            >
+              <Bell size={18} color={c.accent} />
+              <View style={{ flex: 1 }}>
+                <T b={600}>
+                  {count} unread {count === 1 ? "update" : "updates"}
+                </T>
+              </View>
+              <ChevronRight size={18} color={c.accent} />
+            </Tap>
+          ) : null
         }
       </Load>
+      <View style={{ gap: 16 }}>
+        <Heading title="Shop by fabric" />
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 16 }}
+        >
+          {textiles.map(([label, img]) => (
+            <Tap
+              key={label}
+              on={() =>
+                go({
+                  name: "Fabrics",
+                  q:
+                    label === "Knits"
+                      ? "knit"
+                      : label === "Embroidery"
+                        ? "embroider"
+                        : label,
+                })
+              }
+              style={{ gap: 8 }}
+            >
+              <Image
+                source={img}
+                style={{ width: 64, height: 64, borderRadius: 32 }}
+              />
+              <T size={13} b={600}>
+                {label}
+              </T>
+            </Tap>
+          ))}
+        </ScrollView>
+      </View>
+      <View style={{ gap: 8 }}>
+        <Heading title="Latest fabrics" on={() => go({ name: "Fabrics" })} />
+        <Load<Page<ProductSummary>> url="products?page=1&pageSize=4&sort=new">
+          {(data) =>
+            data.items.length ? (
+              <View
+                style={{
+                  flexDirection: "row",
+                  flexWrap: "wrap",
+                  justifyContent: "space-between",
+                  rowGap: 20,
+                }}
+              >
+                {data.items.map((p) => (
+                  <View key={p.id} style={{ width: stack ? "100%" : "48%" }}>
+                    <FabricTile p={p} go={go} />
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <T style={{ color: c.sub }}>No fabrics listed yet.</T>
+            )
+          }
+        </Load>
+      </View>
+      <View style={{ gap: 8 }}>
+        <Heading
+          title={seller ? "Find buyers" : "Meet suppliers"}
+          on={() => go({ name: seller ? "Buyers" : "Suppliers" })}
+        />
+        <Load<Page<SupplierProfile>>
+          url={(seller ? "buyers" : "suppliers") + "?page=1&pageSize=6"}
+        >
+          {(data) =>
+            data.items.length ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 12 }}
+              >
+                {data.items.map((p) => (
+                  <Tap
+                    key={p.id}
+                    on={() =>
+                      go({
+                        name: seller ? "Buyer" : "Supplier",
+                        key: String(p.id),
+                      })
+                    }
+                    style={{
+                      padding: 16,
+                      width: 205,
+                      borderRadius: 20,
+                      alignItems: "flex-start",
+                      backgroundColor: c.quiet,
+                      gap: 6,
+                    }}
+                  >
+                    <T b={700}>{p.displayName}</T>
+                    <T size={13} style={{ color: c.sub }}>
+                      {[
+                        p.businessKind?.replace(/([a-z])([A-Z])/g, "$1 $2"),
+                        p.city,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </T>
+                  </Tap>
+                ))}
+              </ScrollView>
+            ) : (
+              <T>No businesses listed yet.</T>
+            )
+          }
+        </Load>
+      </View>
     </>
   );
 }

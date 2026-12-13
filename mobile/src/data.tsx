@@ -27,10 +27,10 @@ export function useAction() {
     run,
     busy,
     feedback: busy ? (
-      <ActivityIndicator color={c.rust} />
+      <ActivityIndicator color={c.accent} />
     ) : error ? (
       <View accessibilityRole="alert">
-        <T style={{ color: c.rust }}>{error}</T>
+        <T style={{ color: c.accent }}>{error}</T>
       </View>
     ) : null,
   };
@@ -69,6 +69,6 @@ export function Load<D>({
       <Btn quiet title="Retry" on={() => retry(n + 1)} />
     </>
   ) : (
-    <ActivityIndicator accessibilityLabel="Loading" color={c.rust} />
+    <ActivityIndicator accessibilityLabel="Loading" color={c.accent} />
   );
 }
