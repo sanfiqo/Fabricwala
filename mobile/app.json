@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "Fabricwala",
+    "slug": "fabricwala",
+    "userInterfaceStyle": "light",
+    "android": { "package": "com.fabricwala.mobile" },
+    "ios": { "bundleIdentifier": "com.fabricwala.mobile" }
+  }
+}

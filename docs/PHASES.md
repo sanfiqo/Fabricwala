@@ -303,3 +303,5 @@ Owner has only Razorpay test keys (17 Nov 2026); MSG91, R2, WhatsApp and Route a
 - [x] C.4.8 Filter the seller feed by category and quotations by status.
 - [x] C.4.9 Route current and previously stored RFQ notifications to their request screens.
 - [x] C.4.10 Cover draft isolation and lifecycle in HTTP tests and the desktop/mobile sourcing checks.
+
+- [x] MOB-01: Expo mobile auth, business onboarding and sourcing workflows. See UI-MIGRATION-STATUS.md for validation scope.
