@@ -14,3 +14,6 @@ The new home replaces the circular hero and raised edges with full-width brocade
 
 ## MOB-04 · Soft Loom
 Prompt and acceptance notes in SOFT-LOOM-HOME.md. Added an original generated textile illustration, Expo gradient and blur, shared palette, floating navigation and raised category and product surfaces. Buyer and seller previews in mobile-preview use an Expo web fixture at 390 × 844 with 2× WebP copies. Smoke checks covered primary actions, scope selection and category queries. Checked overflow at 320, 360, 390 and 430. TypeScript and Expo exports passed. Real device blur, text scaling and live data still require verification.
+
+## MOB-05 · Role homes
+Full-width home sections, local text insets and docked navigation. Seller search defaults to buyers. Tested both Expo web roles with fixture data, request and quote navigation, search and categories. Checked 320, 360, 390, 430 widths and 2× previews. Native exports and TypeScript passed. Device QA pending.

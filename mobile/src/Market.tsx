@@ -1,3 +1,4 @@
+import { SellerDesk } from "./SellerDesk";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useState } from "react";
 import {
@@ -12,7 +13,6 @@ import {
   FilePenLine,
   ClipboardList,
   ArrowRight,
-  UsersRound,
   SlidersHorizontal,
   ArrowUpRight,
   Search,
@@ -72,7 +72,7 @@ export function SearchBar({
         backgroundColor: c.white,
         boxShadow: "0px 5px 14px rgba(30,73,59,.06)",
         gap: 0,
-        borderRadius: 16,
+        borderRadius: 0,
         paddingLeft: 4,
         paddingRight: 4,
         minHeight: 50,
@@ -127,7 +127,14 @@ const textiles = [
 ] as const;
 function Heading({ title, on }: { title: string; on?: () => void }) {
   return (
-    <View style={{ ...row, justifyContent: "space-between", flexWrap: "wrap" }}>
+    <View
+      style={{
+        ...row,
+        justifyContent: "space-between",
+        flexWrap: "wrap",
+        paddingHorizontal: 16,
+      }}
+    >
       <T size={20} b={800} style={{ letterSpacing: -0.65 }}>
         {title}
       </T>
@@ -151,14 +158,14 @@ function FabricTile({ p, go }: { p: ProductSummary; go: Nav["go"] }) {
         justifyContent: "flex-start",
         gap: 6,
         backgroundColor: c.white,
-        padding: 8,
-        borderRadius: 20,
+        paddingBottom: 10,
+        borderRadius: 0,
         boxShadow: "0px 5px 14px rgba(30,73,59,.06)",
       }}
     >
       {p.imageUrl && !failed ? (
         <Image
-          style={{ width: "100%", aspectRatio: 1, borderRadius: 18 }}
+          style={{ width: "100%", aspectRatio: 1.18, borderRadius: 6 }}
           source={{
             uri: p.imageUrl.startsWith("/") ? origin + p.imageUrl : p.imageUrl,
           }}
@@ -178,13 +185,15 @@ function FabricTile({ p, go }: { p: ProductSummary; go: Nav["go"] }) {
           <T size={12}>No photo</T>
         </View>
       )}
-      <T b={700}>{p.title}</T>
-      <T b={700} style={{ color: c.accent }}>
-        From {money(p.priceFrom)} / {p.unit}
-      </T>
-      <T size={12} style={{ color: c.sub }}>
-        Min. {p.moq} {p.unit} · {p.sellerCity || p.sellerName}
-      </T>
+      <View style={{ paddingHorizontal: 10, gap: 4 }}>
+        <T b={700}>{p.title}</T>
+        <T b={700} style={{ color: c.accent }}>
+          From {money(p.priceFrom)} / {p.unit}
+        </T>
+        <T size={12} style={{ color: c.sub }}>
+          Min. {p.moq} {p.unit} · {p.sellerCity || p.sellerName}
+        </T>
+      </View>
     </Tap>
   );
 }
@@ -193,26 +202,15 @@ export function Home({ go, seller, rfq }: Nav) {
     stack = fontScale > 1.1,
     small = width < 360;
   const [scope, choose] = useState<"Fabrics" | "Suppliers" | "Buyers">(
-    "Fabrics",
+    seller ? "Buyers" : "Fabrics",
   );
   const [filters, toggle] = useState(false);
-  const size = small ? 27 : width < 380 ? 30 : 33;
-  const destination: Route["name"] = seller
-    ? rfq
-      ? "Requests"
-      : "Buyers"
-    : rfq
-      ? "New"
-      : "Fabrics";
-  const shortcuts: [typeof FilePenLine, string, Route["name"]][] = seller
-    ? [
-        [UsersRound, "Find buyers", "Buyers"],
-        [FilePenLine, "My quotes", "Quotes"],
-      ]
-    : [
-        [ClipboardList, "My requests", "Requests"],
-        [FilePenLine, "Drafts", "Drafts"],
-      ];
+  const size = small ? 26 : width < 380 ? 29 : 34;
+  const destination = rfq ? "New" : "Fabrics";
+  const shortcuts: [typeof FilePenLine, string, Route["name"]][] = [
+    [ClipboardList, "My requests", "Requests"],
+    [FilePenLine, "Drafts", "Drafts"],
+  ];
   return (
     <>
       <View style={{ gap: 12 }}>
@@ -254,127 +252,130 @@ export function Home({ go, seller, rfq }: Nav) {
           </View>
         )}
       </View>
-      <LinearGradient
-        colors={["#D3EEE5", "#EAF5EC", "#F9EAD3"]}
-        start={{ x: 0, y: 0.25 }}
-        end={{ x: 1, y: 0.7 }}
-        style={{
-          borderRadius: 24,
-          borderWidth: 1,
-          borderColor: "rgba(255,255,255,.85)",
-          padding: small ? 16 : 20,
-          overflow: "hidden",
-          gap: 18,
-        }}
-      >
-        <Image
-          accessible={false}
-          source={require("../assets/loom.webp")}
-          resizeMode="contain"
-          style={
-            stack
-              ? { alignSelf: "center", width: "80%", height: 160 }
-              : {
-                  position: "absolute",
-                  right: "1%",
-                  width: small ? "46%" : "50%",
-                  height: "89%",
-                  top: "6%",
-                }
-          }
-        />
-        <View>
-          <T
-            size={size}
-            style={{ fontFamily: "display", lineHeight: size + 3 }}
-          >
-            {seller ? "Reach" : "Source"}
-          </T>
-          <T
-            size={size}
+      {seller ? (
+        <SellerDesk go={go} seller rfq={rfq} />
+      ) : (
+        <>
+          {" "}
+          <LinearGradient
+            colors={["#D3EEE5", "#EAF5EC", "#F9EAD3"]}
+            start={{ x: 0, y: 0.25 }}
+            end={{ x: 1, y: 0.7 }}
             style={{
-              fontFamily: "italic",
-              color: c.active,
-              lineHeight: size + 6,
+              borderRadius: 0,
+              borderWidth: 0,
+              borderColor: "rgba(255,255,255,.85)",
+              paddingHorizontal: small ? 16 : 20,
+              paddingVertical: 26,
+              overflow: "hidden",
+              gap: 18,
             }}
           >
-            {seller ? "buyers." : "in bulk."}
-          </T>
-        </View>
-        <LinearGradient
-          colors={["#0A8274", c.accent, c.active]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={{
-            alignSelf: "flex-start",
-            borderRadius: 32,
-            boxShadow: "0px 5px 10px rgba(0,78,72,.19)",
-          }}
-        >
-          <Tap
-            solid
-            on={() => go({ name: destination })}
-            style={{
-              ...row,
-              paddingHorizontal: small ? 11 : 14,
-              borderRadius: 32,
-              gap: 6,
-            }}
-          >
-            <T size={small ? 12 : 13} b={700} style={{ color: c.white }}>
-              {seller
-                ? rfq
-                  ? "Buyer requests"
-                  : "Find buyers"
-                : rfq
-                  ? "Post a request"
-                  : "Browse fabrics"}
-            </T>
-            <ArrowRight size={16} color={c.white} />
-          </Tap>
-        </LinearGradient>
-      </LinearGradient>
-      {rfq && (
-        <View
-          style={{
-            ...row,
-            flexWrap: "wrap",
-            backgroundColor: "rgba(255,255,255,.84)",
-            boxShadow: "0px 5px 16px rgba(30,73,59,.055)",
-            borderRadius: 18,
-            paddingVertical: 4,
-            gap: 0,
-          }}
-        >
-          {shortcuts.map(([Icon, label, name], index) => (
-            <Tap
-              key={name}
-              on={() => go({ name })}
+            <Image
+              accessible={false}
+              source={require("../assets/loom.webp")}
+              resizeMode="contain"
+              style={
+                stack
+                  ? { alignSelf: "center", width: "80%", height: 160 }
+                  : {
+                      position: "absolute",
+                      right: "0%",
+                      width: small ? "46%" : "50%",
+                      height: "96%",
+                      top: "2%",
+                    }
+              }
+            />
+            <View>
+              <T
+                size={size}
+                style={{ fontFamily: "display", lineHeight: size + 3 }}
+              >
+                Find fabric
+              </T>
+              <T
+                size={size}
+                style={{
+                  fontFamily: "italic",
+                  color: c.active,
+                  lineHeight: size + 6,
+                }}
+              >
+                in bulk.
+              </T>
+            </View>
+            <LinearGradient
+              colors={["#0A8274", c.accent, c.active]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
               style={{
-                ...row,
-                ...(stack ? { width: "100%" } : { flex: 1 }),
-                gap: small ? 5 : 8,
+                alignSelf: "flex-start",
+                borderRadius: 32,
+                boxShadow: "0px 5px 10px rgba(0,78,72,.19)",
               }}
             >
-              {index === 1 && !stack && (
-                <View
+              <Tap
+                solid
+                on={() => go({ name: destination })}
+                style={{
+                  ...row,
+                  paddingHorizontal: small ? 11 : 14,
+                  borderRadius: 32,
+                  gap: 6,
+                }}
+              >
+                <T size={small ? 12 : 13} b={700} style={{ color: c.white }}>
+                  {rfq ? "Post a request" : "Browse fabrics"}
+                </T>
+                <ArrowRight size={16} color={c.white} />
+              </Tap>
+            </LinearGradient>
+          </LinearGradient>
+          {rfq && (
+            <View
+              style={{
+                ...row,
+                flexWrap: "wrap",
+                backgroundColor: "rgba(255,255,255,.84)",
+                boxShadow: "0px 5px 16px rgba(30,73,59,.055)",
+                borderRadius: 0,
+                marginTop: -16,
+                paddingVertical: 4,
+                gap: 0,
+              }}
+            >
+              {shortcuts.map(([Icon, label, name], index) => (
+                <Tap
+                  key={name}
+                  on={() => go({ name })}
                   style={{
-                    position: "absolute",
-                    left: 0,
-                    width: 1,
-                    height: 22,
-                    backgroundColor: "#C2DCD7",
+                    ...row,
+                    ...(stack ? { width: "100%" } : { flex: 1 }),
+                    gap: small ? 5 : 8,
                   }}
-                />
-              )}
-              <Icon color={c.accent} size={19} strokeWidth={1.8} />
-              <T size={small ? 12 : 13} b={700} style={{ color: c.accent }}>
-                {label}
-              </T>
-              <ChevronRight color={c.accent} size={14} />
-            </Tap>
-          ))}
-        </View>
+                >
+                  {index === 1 && !stack && (
+                    <View
+                      style={{
+                        position: "absolute",
+                        left: 0,
+                        width: 1,
+                        height: 22,
+                        backgroundColor: "#C2DCD7",
+                      }}
+                    />
+                  )}
+                  <Icon color={c.accent} size={19} strokeWidth={1.8} />
+                  <T size={small ? 12 : 13} b={700} style={{ color: c.accent }}>
+                    {label}
+                  </T>
+                  <ChevronRight color={c.accent} size={14} />
+                </Tap>
+              ))}
+            </View>
+          )}
+        </>
       )}
       <Load<{ count: number }> url="notifications/unread-count">
         {({ count }) =>
@@ -399,7 +400,7 @@ export function Home({ go, seller, rfq }: Nav) {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 12 }}
+          contentContainerStyle={{ gap: 6 }}
         >
           {textiles.map(([label, img]) => (
             <Tap
@@ -417,23 +418,14 @@ export function Home({ go, seller, rfq }: Nav) {
               }
               style={{ gap: 8 }}
             >
-              <View
+              <Image
+                source={img}
                 style={{
-                  backgroundColor: "rgba(255,255,255,.86)",
-                  borderRadius: 19,
-                  padding: 5,
-                  boxShadow: "0px 4px 10px rgba(30,70,55,.08)",
+                  width: small ? 74 : 88,
+                  height: small ? 86 : 102,
+                  borderRadius: 6,
                 }}
-              >
-                <Image
-                  source={img}
-                  style={{
-                    width: small ? 50 : 60,
-                    height: small ? 50 : 60,
-                    borderRadius: 15,
-                  }}
-                />
-              </View>
+              />
               <T size={13} b={600}>
                 {label}
               </T>
@@ -455,7 +447,7 @@ export function Home({ go, seller, rfq }: Nav) {
                 }}
               >
                 {data.items.map((p) => (
-                  <View key={p.id} style={{ width: stack ? "100%" : "48%" }}>
+                  <View key={p.id} style={{ width: stack ? "100%" : "49%" }}>
                     <FabricTile p={p} go={go} />
                   </View>
                 ))}
@@ -479,7 +471,7 @@ export function Home({ go, seller, rfq }: Nav) {
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ gap: 12 }}
+                contentContainerStyle={{ gap: 6 }}
               >
                 {data.items.map((p) => (
                   <Tap

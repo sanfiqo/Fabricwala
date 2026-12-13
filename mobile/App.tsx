@@ -212,7 +212,7 @@ function Shell() {
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={{
                 gap: 16,
-                paddingHorizontal: width < 360 ? 16 : 20,
+                paddingHorizontal: showHome ? 0 : width < 360 ? 16 : 20,
                 paddingTop: showHome ? 0 : 16,
                 paddingBottom: showHome ? 116 * fontScale : 32,
               }}
@@ -244,11 +244,11 @@ function Shell() {
                   borderTopWidth: showHome ? 0 : 1,
                   ...(showHome && {
                     position: "absolute",
-                    bottom: 10,
-                    left: 10,
-                    right: 10,
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
                     backgroundColor: "rgba(255,255,255,.91)",
-                    borderRadius: 28,
+                    borderRadius: 0,
                     boxShadow: "0px 4px 22px rgba(15,61,49,.15)",
                   }),
                   borderColor: c.line,
@@ -263,7 +263,7 @@ function Shell() {
                     style={{
                       position: "absolute",
                       inset: 0,
-                      borderRadius: 28,
+                      borderRadius: 0,
                       overflow: "hidden",
                     }}
                   />
