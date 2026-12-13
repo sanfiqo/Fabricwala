@@ -1,3 +1,5 @@
+import { Discovery } from "./Discovery";
+import type { SearchState } from "./search";
 import { SellerDesk } from "./SellerDesk";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useState } from "react";
@@ -45,8 +47,14 @@ export type Route = {
     | "Supplier";
   key?: string;
   q?: string;
+  search?: SearchState;
+  openFilters?: boolean;
 };
-export type Nav = { go: (route: Route) => void; seller: boolean; rfq: boolean };
+export type Nav = {
+  go: (route: Route, restore?: SearchState) => void;
+  seller: boolean;
+  rfq: boolean;
+};
 export const money = (n: number) =>
   "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 export function SearchBar({
@@ -55,12 +63,14 @@ export function SearchBar({
   hint,
   filter,
   active,
+  onTerm,
 }: {
   initial?: string;
   on: (q: string) => void;
   hint: string;
   filter?: () => void;
   active?: boolean;
+  onTerm?: (q: string) => void;
 }) {
   const [q, set] = useState(initial),
     [focused, focus] = useState(false);
@@ -90,7 +100,10 @@ export function SearchBar({
         value={q}
         onFocus={() => focus(true)}
         onBlur={() => focus(false)}
-        onChangeText={set}
+        onChangeText={(v) => {
+          set(v);
+          onTerm?.(v);
+        }}
         style={{
           flex: 1,
           minHeight: 48,
@@ -204,6 +217,7 @@ export function Home({ go, seller, rfq }: Nav) {
   const [scope, choose] = useState<"Fabrics" | "Suppliers" | "Buyers">(
     seller ? "Buyers" : "Fabrics",
   );
+  const [term, remember] = useState("");
   const [filters, toggle] = useState(false);
   const size = small ? 26 : width < 380 ? 29 : 34;
   const destination = rfq ? "New" : "Fabrics";
@@ -223,6 +237,7 @@ export function Home({ go, seller, rfq }: Nav) {
               : "Search " + scope.toLowerCase()
           }
           on={(q) => go({ name: scope, q })}
+          onTerm={remember}
           filter={() => toggle(!filters)}
           active={filters || scope !== "Fabrics"}
         />
@@ -249,6 +264,11 @@ export function Home({ go, seller, rfq }: Nav) {
                   </T>
                 </Tap>
               ))}
+            <Btn
+              quiet
+              title="Advanced filters"
+              on={() => go({ name: scope, q: term, openFilters: true })}
+            />
           </View>
         )}
       </View>
@@ -549,9 +569,6 @@ function Product({ p, go }: { p: ProductSummary; go: Nav["go"] }) {
   );
 }
 export function Market({ route, go, seller, rfq }: Nav & { route: Route }) {
-  const [q, set] = useState(route.q || ""),
-    [page, turn] = useState(1);
-  const fabric = route.name === "Fabrics";
   if (route.name === "Product")
     return (
       <Load<ProductDetail> url={"products/" + encodeURIComponent(route.key!)}>
@@ -611,69 +628,44 @@ export function Market({ route, go, seller, rfq }: Nav & { route: Route }) {
         )}
       </Load>
     );
-  const query = "?page=" + page + "&pageSize=12&q=" + encodeURIComponent(q);
   return (
-    <>
-      <Title>{route.name}</Title>
-      <SearchBar
-        initial={q}
-        hint={
-          fabric
-            ? "Find a fabric"
-            : route.name === "Buyers"
-              ? "Find a buyer"
-              : "Find a supplier"
-        }
-        on={(term) => {
-          turn(1);
-          set(term);
-        }}
-      />
-      <Load<Page<ProductSummary | SupplierProfile>>
-        url={
-          (fabric
-            ? "products"
-            : route.name === "Buyers"
-              ? "buyers"
-              : "suppliers") + query
-        }
-      >
-        {(data) => (
-          <>
-            {!data.items.length && <T>No results. Try a different search.</T>}
-            {data.items.map((p) =>
-              "slug" in p ? (
-                <Product key={p.id} p={p} go={go} />
-              ) : (
-                <Tap
-                  key={p.id}
-                  style={{ ...row, justifyContent: "space-between" }}
-                  on={() =>
-                    go({
-                      name: route.name === "Buyers" ? "Buyer" : "Supplier",
-                      key: String(p.id),
-                    })
-                  }
-                >
-                  <View style={{ flex: 1 }}>
-                    <T size={17} b={700}>
-                      {p.displayName}
-                    </T>
-                    <T>{p.city}</T>
-                  </View>
-                  <ChevronRight color={c.sub} />
-                </Tap>
-              ),
-            )}
-            {page > 1 && (
-              <Btn quiet title="Previous" on={() => turn(page - 1)} />
-            )}
-            {page * data.pageSize < data.total && (
-              <Btn quiet title="Next" on={() => turn(page + 1)} />
-            )}
-          </>
-        )}
-      </Load>
-    </>
+    <Discovery
+      scope={route.name}
+      initial={
+        route.search || { q: route.q || "", page: 1, filters: {}, labels: {} }
+      }
+      open={route.openFilters}
+      render={(p, state) =>
+        "slug" in p ? (
+          <Product key={p.id} p={p} go={(next) => go(next, state)} />
+        ) : (
+          <Tap
+            key={p.id}
+            style={{ ...row, justifyContent: "space-between" }}
+            on={() =>
+              go(
+                {
+                  name: route.name === "Buyers" ? "Buyer" : "Supplier",
+                  key: String(p.id),
+                },
+                state,
+              )
+            }
+          >
+            <View style={{ flex: 1 }}>
+              <T size={17} b={700}>
+                {p.displayName}
+              </T>
+              <T>
+                {[p.businessKind?.replace(/([a-z])([A-Z])/g, "$1 $2"), p.city]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </T>
+            </View>
+            <ChevronRight color={c.sub} />
+          </Tap>
+        )
+      }
+    />
   );
 }

@@ -1,3 +1,4 @@
+import type { SearchState } from "./src/search";
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
 import {
@@ -90,7 +91,15 @@ function Shell() {
     return () => sub.remove();
   }, [stack]);
   const [revision, reload] = useState(0);
-  const go = (r: Route) => {
+  const go = (r: Route, restore?: SearchState) => {
+    if (restore) {
+      push((s) => [
+        ...s.slice(0, -1),
+        { ...s[s.length - 1], search: restore, openFilters: false },
+        r,
+      ]);
+      return;
+    }
     reload((i) => i + 1);
     push((s) =>
       r.name === "Home"

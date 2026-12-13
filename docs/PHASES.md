@@ -309,3 +309,4 @@ Owner has only Razorpay test keys (17 Nov 2026); MSG91, R2, WhatsApp and Route a
 - [x] MOB-03: Replace duplicate home shortcuts with role-based banner, task shortcuts and visible textile browsing.
 - [x] MOB-04: Soft Loom home, design brief and buyer and seller screen previews.
 - [x] MOB-05: Edge-to-edge discovery and seller request desk.
+- [x] MOB-06: Advanced mobile catalogue and directory filtering with private saved searches.
