@@ -1,3 +1,5 @@
+import { Suggestions } from "./Suggestions";
+import { ProductTools, SaveSupplier, remember, usePicks } from "./Picks";
 import { Discovery } from "./Discovery";
 import type { SearchState } from "./search";
 import { SellerDesk } from "./SellerDesk";
@@ -31,6 +33,13 @@ import {
 } from "./api";
 export type Route = {
   name:
+    | "Tools"
+    | "Wishlist"
+    | "Compare"
+    | "Matches"
+    | "Samples"
+    | "Sample"
+    | "SampleForm"
     | "Alerts"
     | "Buyers"
     | "Buyer"
@@ -217,7 +226,8 @@ export function Home({ go, seller, rfq }: Nav) {
   const [scope, choose] = useState<"Fabrics" | "Suppliers" | "Buyers">(
     seller ? "Buyers" : "Fabrics",
   );
-  const [term, remember] = useState("");
+  const { change } = usePicks();
+  const [term, setTerm] = useState("");
   const [filters, toggle] = useState(false);
   const size = small ? 26 : width < 380 ? 29 : 34;
   const destination = rfq ? "New" : "Fabrics";
@@ -236,11 +246,24 @@ export function Home({ go, seller, rfq }: Nav) {
                 : "Search fabrics or materials"
               : "Search " + scope.toLowerCase()
           }
-          on={(q) => go({ name: scope, q })}
-          onTerm={remember}
+          on={(q) => {
+            remember(change, scope, q);
+            go({ name: scope, q });
+          }}
+          onTerm={setTerm}
           filter={() => toggle(!filters)}
           active={filters || scope !== "Fabrics"}
         />
+        {!filters && (
+          <Suggestions
+            scope={scope}
+            q={term}
+            choose={(q) => {
+              remember(change, scope, q);
+              go({ name: scope, q });
+            }}
+          />
+        )}
         {filters && (
           <View style={{ ...row, flexWrap: "wrap" }}>
             {(["Fabrics", "Suppliers", "Buyers"] as const)
@@ -276,7 +299,6 @@ export function Home({ go, seller, rfq }: Nav) {
         <SellerDesk go={go} seller rfq={rfq} />
       ) : (
         <>
-          {" "}
           <LinearGradient
             colors={["#D3EEE5", "#EAF5EC", "#F9EAD3"]}
             start={{ x: 0, y: 0.25 }}
@@ -563,6 +585,13 @@ function Product({ p, go }: { p: ProductSummary; go: Nav["go"] }) {
         <T>
           From {money(p.priceFrom)} / {p.unit} · Min {p.moq}
         </T>
+        {"availableStock" in p && typeof p.availableStock === "number" && (
+          <T size={12} style={{ color: c.sub }}>
+            {p.availableStock > 0
+              ? p.availableStock + " " + p.unit + " in stock"
+              : "Out of stock"}
+          </T>
+        )}
       </View>
       <ChevronRight size={18} color={c.sub} />
     </Tap>
@@ -604,6 +633,7 @@ export function Market({ route, go, seller, rfq }: Nav & { route: Route }) {
                 go({ name: "Supplier", key: String(p.sellerBusinessId) })
               }
             />
+            <ProductTools p={p} nav={{ go, seller, rfq }} />
             {rfq && !seller && (
               <Btn
                 title="Create public request"
@@ -624,6 +654,7 @@ export function Market({ route, go, seller, rfq }: Nav & { route: Route }) {
             <Title>{p.displayName}</Title>
             <T>{p.businessKind?.replace(/([a-z])([A-Z])/g, "$1 $2")}</T>
             <T>{p.city}</T>
+            {route.name === "Supplier" && <SaveSupplier p={p} />}
           </>
         )}
       </Load>

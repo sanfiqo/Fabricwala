@@ -13,7 +13,26 @@ const path = require("node:path");
     saved = [],
     last = {},
     errors = [];
+  let wishlist = [],
+    sample = {
+      id: 5,
+      productTitle: "Indigo twill",
+      version: 1,
+      status: "Requested",
+    };
+  const rfq = {
+    id: 8,
+    title: "Indigo denim",
+    quantity: 100,
+    unit: "Metre",
+    deliveryCity: "Surat",
+    status: "Open",
+    expiresAt: "2030-12-01",
+  };
   const product = {
+    sellerBusinessId: 3,
+    availableStock: 120,
+    variants: [{ id: 1, isActive: true, stockQty: 120, colour: "Blue" }],
     id: 1,
     slug: "indigo",
     title: "Indigo twill",
@@ -52,8 +71,48 @@ const path = require("node:path");
       if (key === "saved-searches" && req.method() === "POST")
         saved = [{ id: 10, ...req.postDataJSON() }];
       if (key === "saved-searches/10" && req.method() === "DELETE") saved = [];
+      if (key === "saved-products/1")
+        wishlist =
+          req.method() === "DELETE"
+            ? []
+            : [{ ...product, available: true, productId: 1 }];
+      if (key === "sample-requests" && req.method() === "POST") {
+        assert.ok(req.postDataJSON().requestKey);
+        return r.fulfill({ json: { request: sample, history: [] } });
+      }
+      if (
+        key === "sample-requests/5/respond" ||
+        key === "sample-requests/5/decisions"
+      ) {
+        const body = req.postDataJSON();
+        assert.equal(body.expectedVersion, sample.version);
+        sample = {
+          ...sample,
+          version: sample.version + 1,
+          status: body.status,
+        };
+        return r.fulfill({ json: { request: sample, history: [] } });
+      }
       const data = {
+        "saved-products": page(wishlist),
+        "suppliers/3": { id: 3, displayName: "Demo mill" },
+        "sample-requests": page([sample]),
+        "sample-requests/5": { request: sample, history: [] },
+        rfqs: page([rfq]),
+        "rfqs/8": { summary: rfq },
+        "seller/products": page([product]),
+        "seller/inventory/alerts": {
+          alerts: [{ id: 20, sku: "TWILL-001", stockQty: 0 }],
+        },
+        "seller/products/1": product,
+        "products/linen": {
+          ...product,
+          id: 2,
+          slug: "linen",
+          title: "Fine linen",
+        },
         "auth/me": {
+          userId: role,
           roles: [role],
           business: { type: role, verificationStatus: "Approved" },
         },
@@ -70,7 +129,15 @@ const path = require("node:path");
           sizes: [],
           seasons: [],
         },
-        products: q.q === "missing" ? page([]) : page([product], 13),
+        products: ["missing", "cottn"].includes(q.q)
+          ? page([])
+          : page(
+              [
+                product,
+                { ...product, id: 2, slug: "linen", title: "Fine linen" },
+              ],
+              13,
+            ),
         "products/indigo": product,
         "saved-searches": page(saved),
         "saved-searches/10": {},
@@ -89,7 +156,7 @@ const path = require("node:path");
         cities: [{ id: 42, name: "Surat" }],
         suppliers: page([{ id: 3, displayName: "Demo supplier" }]),
         buyers: page([{ id: 2, displayName: "Demo buyer" }]),
-        "seller/rfqs": page([]),
+        "seller/rfqs": page([rfq]),
       };
       return r.fulfill({ json: data[key] ?? {} });
     });
@@ -156,6 +223,81 @@ const path = require("node:path");
     await click("Apply filters");
     await txt("Demo buyer").waitFor();
     assert.equal(last.buyers.businessKind, "Designer");
+    role = "Retailer";
+    await p.reload();
+    const hub = async () => {
+      await click("Home");
+      await click("Tools");
+    };
+    await p.locator("input").first().fill("cot");
+    await txt("cotton").waitFor();
+    await p.locator("input").first().fill("cottn");
+    await click("Did you mean cotton?");
+    await click("Indigo twill");
+    await txt("120 Metre available").waitFor();
+    await click("Save to wishlist");
+    await click("Open wishlist");
+    await click("Indigo twill");
+    await click("Add to comparison");
+    await click("Fabrics");
+    await click("Fine linen");
+    await click("Add to comparison");
+    await click("Compare (2)");
+    await txt("Stock").waitFor();
+    assert.equal(
+      await p.getByText("Starting price", { exact: true }).count(),
+      2,
+    );
+    await click("Suppliers");
+    await click("Demo supplier");
+    await click("Save supplier on device");
+    await p.reload();
+    await click("Tools");
+    await txt("Demo mill").waitFor();
+    await txt("Fabrics · cotton").waitFor();
+    await click("Match suppliers");
+    await click("Indigo denim");
+    await click("View fabric");
+    await click("Request sample");
+    await click("Send request");
+    await txt("Sample #5 · Requested").waitFor();
+    role = "Manufacturer";
+    await p.reload();
+    await click("Tools");
+    assert.equal(await txt("Wishlist").count(), 0);
+    await click("Check low stock");
+    await txt("TWILL-001").waitFor();
+    await click("Out of stock");
+    await p.waitForFunction(() =>
+      document.body.textContent.includes("TWILL-001"),
+    );
+    assert.equal(last["seller/inventory/alerts"].threshold, "0");
+    await click("Match buyer requests");
+    await click("Indigo twill");
+    await txt("View buyer request").waitFor();
+    await hub();
+    await click("Sample requests");
+    await click("Indigo twill");
+    await click("Accept");
+    await click("Confirm · Accept");
+    await click("Mark dispatched");
+    await click("Confirm · Mark dispatched");
+    await txt("Sample #5 · Dispatched").waitFor();
+    role = "Retailer";
+    await p.reload();
+    await click("Tools");
+    await click("Sample requests");
+    await click("Indigo twill");
+    await click("Approve sample");
+    await click("Confirm · Approve sample");
+    await txt("Sample #5 · Approved").waitFor();
+    await hub();
+    await click("Wishlist");
+    await click("Remove");
+    await txt("No saved fabrics on this page.").waitFor();
+    console.log(
+      "PASS: comparison, wishlist, supplier storage, samples, stock, matches, history and typo correction",
+    );
     assert.deepEqual(errors, []);
     console.log(
       "PASS: filters, encoding, validation, paging, back, saved searches, empty state and role directories",

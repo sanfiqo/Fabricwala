@@ -1,3 +1,5 @@
+import { Suggestions } from "./Suggestions";
+import { remember, usePicks } from "./Picks";
 import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 import { Btn, Field, Tap, T, c, row, Title } from "./ui";
@@ -357,8 +359,14 @@ export function Discovery({
     [notice, tell] = useState("");
   const fabric = scope === "Fabrics",
     f = state.filters;
+  const { change } = usePicks();
   const query = useDelay(state.q),
     busy = query !== state.q;
+  useEffect(() => {
+    if (busy || panel) return;
+    const t = setTimeout(() => remember(change, scope, query), 1100);
+    return () => clearTimeout(t);
+  }, [busy, panel, scope, query]);
   function apply(next: SearchState) {
     set(next);
     show(null);
@@ -383,6 +391,7 @@ export function Discovery({
           tell("");
           set({ ...state, q, page: 1 });
         }}
+        onSubmitEditing={() => remember(change, scope, state.q)}
         returnKeyType="search"
       />
       {panel === "filters" ? (
@@ -473,6 +482,17 @@ export function Discovery({
             >
               {(data) => (
                 <>
+                  <Suggestions
+                    q={state.q}
+                    scope={scope}
+                    results={data.items.map((x) =>
+                      "title" in x ? x.title : x.displayName,
+                    )}
+                    choose={(q) => {
+                      remember(change, scope, q);
+                      apply({ ...state, q, page: 1 });
+                    }}
+                  />
                   <View style={{ ...wrap, justifyContent: "space-between" }}>
                     <T b={700}>
                       {data.total} results · Page {state.page}
