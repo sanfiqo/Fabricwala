@@ -11,3 +11,6 @@
 ## MOB-03 · Mobile home refresh
 
 The new home replaces the circular hero and raised edges with full-width brocade photography inside the content area. Deep Teal, Manrope and existing API routes remain. DM Serif Display is confined to hero copy. The woven mark is a design proposal. Search scope stays behind the sliders. Buyers post requirements and reopen drafts, sellers browse requests and quotes. Repeated destinations remain in navigation. With RFQ disabled the banner opens discovery and hides RFQ actions. The home screenshots show Expo web with test data. Physical device and production checks are pending.
+
+## MOB-04 · Soft Loom
+Prompt and acceptance notes in SOFT-LOOM-HOME.md. Added an original generated textile illustration, Expo gradient and blur, shared palette, floating navigation and raised category and product surfaces. Buyer and seller previews in mobile-preview use an Expo web fixture at 390 × 844 with 2× WebP copies. Smoke checks covered primary actions, scope selection and category queries. Checked overflow at 320, 360, 390 and 430. TypeScript and Expo exports passed. Real device blur, text scaling and live data still require verification.

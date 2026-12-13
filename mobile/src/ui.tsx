@@ -12,19 +12,20 @@ import {
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
 export const c = {
+  ivory: "#FAF5ED",
   stage: "#F4F4F4",
-  canvas: "#FCFCFC",
+  canvas: "#F9FBFA",
   white: "#FFFFFF",
   quiet: "#F7F7F7",
   press: "#F2F2F2",
-  ink: "#171717",
-  sub: "#646464",
+  ink: "#17221F",
+  sub: "#60706B",
   accent: "#006B63",
-  active: "#004B45",
+  active: "#004E48",
   hover: "#005B54",
-  tint: "#EAF6F4",
+  tint: "#E5F3EF",
   border: "#858585",
-  line: "#EBEBEB",
+  line: "#E3EBE8",
 };
 export const row: ViewStyle = {
   flexDirection: "row",

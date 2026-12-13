@@ -1,3 +1,5 @@
+import { LinearGradient } from "expo-linear-gradient";
+import { BlurView } from "expo-blur";
 import {
   DMSerifDisplay_400Regular,
   DMSerifDisplay_400Regular_Italic,
@@ -60,7 +62,7 @@ export default function App() {
   );
 }
 function Shell() {
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const [me, set] = useState<Me | null>(),
     [error, fail] = useState(""),
     [stack, push] = useState<Route[]>([home]);
@@ -144,7 +146,7 @@ function Shell() {
   return (
     <Expire.Provider value={logout}>
       <SafeAreaView
-        style={{ flex: 1, backgroundColor: showHome ? c.white : c.canvas }}
+        style={{ flex: 1, backgroundColor: showHome ? c.tint : c.canvas }}
       >
         <StatusBar barStyle="dark-content" />
         <KeyboardAvoidingView
@@ -160,9 +162,18 @@ function Shell() {
           <View
             style={{
               flex: 1,
-              backgroundColor: c.white,
+              backgroundColor: showHome ? c.canvas : c.white,
             }}
           >
+            {showHome && (
+              <LinearGradient
+                pointerEvents="none"
+                colors={[c.tint, c.ivory, c.canvas]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 0.85, y: 0.7 }}
+                style={{ position: "absolute", inset: 0 }}
+              />
+            )}
             <View
               style={{ ...row, minHeight: 64, paddingHorizontal: 12, gap: 0 }}
             >
@@ -200,10 +211,10 @@ function Shell() {
               key={revision + JSON.stringify(stack)}
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={{
-                gap: showHome ? 18 : 16,
+                gap: 16,
                 paddingHorizontal: width < 360 ? 16 : 20,
                 paddingTop: showHome ? 0 : 16,
-                paddingBottom: 32,
+                paddingBottom: showHome ? 116 * fontScale : 32,
               }}
             >
               {me === undefined ? (
@@ -230,11 +241,33 @@ function Shell() {
                 style={{
                   ...row,
                   paddingVertical: 8,
-                  borderTopWidth: 1,
+                  borderTopWidth: showHome ? 0 : 1,
+                  ...(showHome && {
+                    position: "absolute",
+                    bottom: 10,
+                    left: 10,
+                    right: 10,
+                    backgroundColor: "rgba(255,255,255,.91)",
+                    borderRadius: 28,
+                    boxShadow: "0px 4px 22px rgba(15,61,49,.15)",
+                  }),
                   borderColor: c.line,
                   gap: 0,
                 }}
               >
+                {showHome && (
+                  <BlurView
+                    pointerEvents="none"
+                    intensity={30}
+                    tint="light"
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      borderRadius: 28,
+                      overflow: "hidden",
+                    }}
+                  />
+                )}
                 {tabs.map(([tab, Icon]) => (
                   <Tap
                     key={tab}

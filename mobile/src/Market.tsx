@@ -1,3 +1,4 @@
+import { LinearGradient } from "expo-linear-gradient";
 import React, { useState } from "react";
 import {
   ScrollView,
@@ -68,14 +69,15 @@ export function SearchBar({
     <View
       style={{
         ...row,
-        backgroundColor: c.quiet,
+        backgroundColor: c.white,
+        boxShadow: "0px 5px 14px rgba(30,73,59,.06)",
         gap: 0,
         borderRadius: 16,
         paddingLeft: 4,
         paddingRight: 4,
         minHeight: 50,
         borderWidth: 1,
-        borderColor: focused ? c.accent : c.line,
+        borderColor: focused ? c.accent : c.white,
       }}
     >
       <Tap label="Search" on={submit} style={{ borderRadius: 30 }}>
@@ -105,10 +107,11 @@ export function SearchBar({
           on={filter}
           style={{
             borderRadius: 30,
-            backgroundColor: active ? c.tint : undefined,
+            backgroundColor: active ? c.active : c.accent,
+            transform: [{ scale: 0.84 }],
           }}
         >
-          <SlidersHorizontal size={20} color={active ? c.accent : c.ink} />
+          <SlidersHorizontal size={20} color={c.white} />
         </Tap>
       )}
     </View>
@@ -143,7 +146,15 @@ function FabricTile({ p, go }: { p: ProductSummary; go: Nav["go"] }) {
   return (
     <Tap
       on={() => go({ name: "Product", key: p.slug })}
-      style={{ alignItems: "stretch", justifyContent: "flex-start", gap: 6 }}
+      style={{
+        alignItems: "stretch",
+        justifyContent: "flex-start",
+        gap: 6,
+        backgroundColor: c.white,
+        padding: 8,
+        borderRadius: 20,
+        boxShadow: "0px 5px 14px rgba(30,73,59,.06)",
+      }}
     >
       {p.imageUrl && !failed ? (
         <Image
@@ -179,13 +190,13 @@ function FabricTile({ p, go }: { p: ProductSummary; go: Nav["go"] }) {
 }
 export function Home({ go, seller, rfq }: Nav) {
   const { width, fontScale } = useWindowDimensions(),
-    stack = fontScale > 1.2,
+    stack = fontScale > 1.1,
     small = width < 360;
   const [scope, choose] = useState<"Fabrics" | "Suppliers" | "Buyers">(
     "Fabrics",
   );
   const [filters, toggle] = useState(false);
-  const size = small ? 29 : 35;
+  const size = small ? 27 : width < 380 ? 30 : 33;
   const destination: Route["name"] = seller
     ? rfq
       ? "Requests"
@@ -243,92 +254,94 @@ export function Home({ go, seller, rfq }: Nav) {
           </View>
         )}
       </View>
-      <View
+      <LinearGradient
+        colors={["#D3EEE5", "#EAF5EC", "#F9EAD3"]}
+        start={{ x: 0, y: 0.25 }}
+        end={{ x: 1, y: 0.7 }}
         style={{
-          overflow: "hidden",
-          backgroundColor: "#062D28",
           borderRadius: 24,
-          padding: small ? 18 : 22,
+          borderWidth: 1,
+          borderColor: "rgba(255,255,255,.85)",
+          padding: small ? 16 : 20,
+          overflow: "hidden",
           gap: 18,
         }}
       >
         <Image
-          source={require("../assets/hero.webp")}
-          resizeMode="cover"
-          style={{
-            position: "absolute",
-            width: "100%",
-            height: "100%",
-            top: 0,
-            left: 0,
-          }}
+          accessible={false}
+          source={require("../assets/loom.webp")}
+          resizeMode="contain"
+          style={
+            stack
+              ? { alignSelf: "center", width: "80%", height: 160 }
+              : {
+                  position: "absolute",
+                  right: "1%",
+                  width: small ? "46%" : "50%",
+                  height: "89%",
+                  top: "6%",
+                }
+          }
         />
-        <View
-          style={{
-            position: "absolute",
-            inset: 0,
-            backgroundColor: "rgba(0,20,16,.42)",
-          }}
-        />
-        <View
-          style={{
-            gap: 2,
-            alignSelf: "flex-start",
-            backgroundColor: "rgba(0,20,16,.18)",
-            borderRadius: 8,
-          }}
-        >
+        <View>
           <T
             size={size}
-            style={{
-              fontFamily: "display",
-              color: c.white,
-              lineHeight: size + 2,
-            }}
+            style={{ fontFamily: "display", lineHeight: size + 3 }}
           >
-            {seller ? "Discover" : "Source fabric"}
+            {seller ? "Reach" : "Source"}
           </T>
           <T
             size={size}
             style={{
               fontFamily: "italic",
-              color: "#FFE6B6",
-              lineHeight: size + 5,
+              color: c.active,
+              lineHeight: size + 6,
             }}
           >
-            {seller ? "new buyers." : "in bulk."}
+            {seller ? "buyers." : "in bulk."}
           </T>
         </View>
-        <Tap
-          on={() => go({ name: destination })}
+        <LinearGradient
+          colors={["#0A8274", c.accent, c.active]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
           style={{
-            ...row,
-            borderRadius: 32,
-            backgroundColor: c.white,
             alignSelf: "flex-start",
-            paddingHorizontal: 16,
-            paddingVertical: 8,
+            borderRadius: 32,
+            boxShadow: "0px 5px 10px rgba(0,78,72,.19)",
           }}
         >
-          <T b={700} size={13}>
-            {seller
-              ? rfq
-                ? "Buyer requests"
-                : "Find buyers"
-              : rfq
-                ? "Post a request"
-                : "Browse fabrics"}
-          </T>
-          <ArrowRight size={17} color={c.ink} />
-        </Tap>
-      </View>
+          <Tap
+            solid
+            on={() => go({ name: destination })}
+            style={{
+              ...row,
+              paddingHorizontal: small ? 11 : 14,
+              borderRadius: 32,
+              gap: 6,
+            }}
+          >
+            <T size={small ? 12 : 13} b={700} style={{ color: c.white }}>
+              {seller
+                ? rfq
+                  ? "Buyer requests"
+                  : "Find buyers"
+                : rfq
+                  ? "Post a request"
+                  : "Browse fabrics"}
+            </T>
+            <ArrowRight size={16} color={c.white} />
+          </Tap>
+        </LinearGradient>
+      </LinearGradient>
       {rfq && (
         <View
           style={{
             ...row,
             flexWrap: "wrap",
-            backgroundColor: c.tint,
-            borderRadius: 16,
+            backgroundColor: "rgba(255,255,255,.84)",
+            boxShadow: "0px 5px 16px rgba(30,73,59,.055)",
+            borderRadius: 18,
             paddingVertical: 4,
             gap: 0,
           }}
@@ -404,14 +417,23 @@ export function Home({ go, seller, rfq }: Nav) {
               }
               style={{ gap: 8 }}
             >
-              <Image
-                source={img}
+              <View
                 style={{
-                  width: small ? 60 : 72,
-                  height: small ? 66 : 78,
-                  borderRadius: 16,
+                  backgroundColor: "rgba(255,255,255,.86)",
+                  borderRadius: 19,
+                  padding: 5,
+                  boxShadow: "0px 4px 10px rgba(30,70,55,.08)",
                 }}
-              />
+              >
+                <Image
+                  source={img}
+                  style={{
+                    width: small ? 50 : 60,
+                    height: small ? 50 : 60,
+                    borderRadius: 15,
+                  }}
+                />
+              </View>
               <T size={13} b={600}>
                 {label}
               </T>

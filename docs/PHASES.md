@@ -307,3 +307,4 @@ Owner has only Razorpay test keys (17 Nov 2026); MSG91, R2, WhatsApp and Route a
 - [x] MOB-01: Expo mobile auth, business onboarding and sourcing workflows. See UI-MIGRATION-STATUS.md for validation scope.
 - [x] MOB-02: Deep Teal buyer and seller home, scoped discovery, fabric shortcuts and notification counts.
 - [x] MOB-03: Replace duplicate home shortcuts with role-based banner, task shortcuts and visible textile browsing.
+- [x] MOB-04: Soft Loom home, design brief and buyer and seller screen previews.
